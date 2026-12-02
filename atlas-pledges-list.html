@@ -811,7 +811,7 @@ body {
   #pl-menu .pm-item.danger{color:var(--rose,#BE185D)}
   #pl-menu .pm-item.danger svg{color:var(--rose,#BE185D)}
   #pl-menu .pm-item.danger:hover{background:var(--rose-light,#FCE7F3)}
-  #pl-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.2);font-size:13px;font-family:'DM Sans',sans-serif;z-index:100040;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:460px}
+  #pl-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.2);font-size:13px;font-family:'DM Sans',sans-serif;z-index:100060;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:460px}
   #pl-toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
   #pl-toast .ico{width:22px;height:22px;border-radius:50%;background:#15803D;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
 </style>
@@ -904,8 +904,8 @@ body {
     else if (act === 'reminder'){ openPlModal('reminder'); }
     else if (act === 'writeoff'){ openPlModal('writeoff'); }
     else if (act === 'receipt'){ plToast('Opening receipt · ' + ctx.name); setTimeout(function(){ window.location='atlas-receipt-preview.html'; }, 260); }
-    else if (act === 'statement'){ plToast('Pledge statement generated · ' + ctx.name + ' · PDF ready to download'); }
-    else if (act === 'audit'){ plToast('Opening audit entry · ' + ctx.name + ' · write-off reason, approver & timestamp'); }
+    else if (act === 'statement'){ window.openPlModal('statement'); }
+    else if (act === 'audit'){ window.openPlModal('audit'); }
     else if (act === 'reopen'){ plReopen(); }
   });
   function plReopen(){
@@ -956,7 +956,35 @@ body {
   .plm-chip.sel{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8;font-weight:600}
   .plm-prev{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;padding:12px 14px;font-size:12.5px;color:#334155;line-height:1.55}
   .plm-foot{display:flex;justify-content:flex-end;gap:9px;padding:14px 22px 20px;border-top:1px solid #F1F5F9;margin-top:6px}
+  .plm-foot .foot-left{margin-right:auto}
   .plm .btn{font-family:inherit}
+  /* Audit entry + statement record styling */
+  .aud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 13px}
+  .aud-badge{font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:99px;padding:4px 11px}
+  .aud-badge.rose{color:#BE185D;background:#FCE7F3}
+  .aud-ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#64748B}
+  .aud-ba{display:flex;align-items:center;gap:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .aud-ba .aud-col{flex:1;min-width:0}
+  .aud-ba .k{display:block;font-size:11px;color:#64748B;margin-bottom:3px}
+  .aud-ba .v{font-family:'DM Serif Display',serif;font-size:19px;color:#0E1E35;line-height:1.1}
+  .aud-ba .v.closed{color:#15803D}
+  .aud-ba .aud-arrow{color:#94A3B8;font-size:18px;flex:0 0 auto}
+  .aud-dl{margin:0}
+  .aud-dl>div{display:grid;grid-template-columns:124px 1fr;gap:12px;padding:9px 0;border-top:1px solid #F1F5F9}
+  .aud-dl>div:first-child{border-top:none}
+  .aud-dl dt{font-size:12px;font-weight:600;color:#64748B;margin:0}
+  .aud-dl dd{font-size:12.5px;color:#1E293B;margin:0;line-height:1.5}
+  .aud-dl dd a{color:#2563EB;text-decoration:none;font-weight:600}
+  .aud-dl dd a:hover{text-decoration:underline}
+  .aud-immut{display:flex;align-items:center;gap:8px;margin-top:13px;background:#F1F5F9;border-radius:8px;padding:9px 12px;font-size:11.5px;color:#475569;line-height:1.45}
+  .aud-immut svg{width:14px;height:14px;flex-shrink:0;stroke:#64748B}
+  .aud-sched .aud-si{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #F1F5F9;font-size:12.5px;color:#334155}
+  .aud-sched .aud-si:first-child{border-top:none}
+  .aud-sched .aud-si .n{width:22px;height:22px;border-radius:50%;background:#EEF2F7;color:#475569;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .aud-sched .aud-si.paid .n{background:#15803D;color:#fff}
+  .aud-sched .aud-si .st{font-size:11px;font-weight:600;color:#15803D}
+  .aud-sched .aud-si .st.due{color:#B45309}
+  .aud-sched .aud-si .amt{font-weight:600;color:#0E1E35;text-align:right}
 </style>
 <div id="plm-overlay" onclick="if(event.target===this)closePlModal()">
   <div class="plm" role="dialog" aria-modal="true"><div id="plm-content"></div></div>
@@ -1029,6 +1057,60 @@ body {
       '</div>'+
       '<div class="plm-foot"><button class="btn btn-ghost" onclick="closePlModal()">Cancel</button>'+
         '<button class="btn btn-rose" id="plm-wgo" disabled onclick="plSave(\'writeoff\')">Write off '+esc(c.amt||'')+'</button></div>';
+    },
+    audit: function(){
+      var c = ctx();
+      var bal = esc(c.amt||'$7,000.00');
+      var closed = esc(c.due||'Feb 11, 2026');
+      return ''+
+      '<div class="plm-head"><div class="plm-ic" style="background:#EEF2FF;color:#4338CA"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2 3.5 4.6v4.3c0 4 2.8 6.6 6.5 8 3.7-1.4 6.5-4 6.5-8V4.6L10 2.2z"/><path d="M7.4 10l1.8 1.8 3.6-3.8"/></svg></div>'+
+        '<div><h3>Audit entry</h3><p>'+esc(c.name)+(c.sub?' · '+esc(c.sub):'')+'</p></div></div>'+
+      '<div class="plm-body">'+
+        '<div class="aud-top"><span class="aud-badge rose">PLEDGE WRITTEN OFF</span><span class="aud-ref">AUD-2026-0211-4471</span></div>'+
+        '<div class="aud-ba">'+
+          '<div class="aud-col"><span class="k">Outstanding before</span><span class="v">'+bal+'</span></div>'+
+          '<span class="aud-arrow">→</span>'+
+          '<div class="aud-col"><span class="k">After</span><span class="v closed">$0.00 · closed</span></div>'+
+        '</div>'+
+        '<dl class="aud-dl">'+
+          '<div><dt>Action</dt><dd>Write-off — outstanding balance closed and removed from forecasts &amp; pledge reports</dd></div>'+
+          '<div><dt>Reason</dt><dd>Uncollectible after follow-up</dd></div>'+
+          '<div><dt>Note</dt><dd>Two reminders and a call attempt went unanswered; donor relocated with no forwarding address. Closed per the gift-acceptance policy.</dd></div>'+
+          '<div><dt>Performed by</dt><dd>Sarah Reynolds · Development Director</dd></div>'+
+          '<div><dt>Approved by</dt><dd>D. Alvarez · Database Administrator <span style="color:#15803D;font-weight:600">· DBA sign-off recorded</span></dd></div>'+
+          '<div><dt>Timestamp</dt><dd>'+closed+' · 3:42 PM ET</dd></div>'+
+          '<div><dt>Linked records</dt><dd><a href="atlas-pledge-detail.html">View pledge</a> · <a href="atlas-donor-360.html">Donor record</a></dd></div>'+
+        '</dl>'+
+        '<div class="aud-immut"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="9" height="6" rx="1.3"/><path d="M4.5 6V4.3a2.5 2.5 0 0 1 5 0V6"/></svg>This entry is immutable and part of the permanent audit log. It cannot be edited or deleted.</div>'+
+      '</div>'+
+      '<div class="plm-foot"><button class="btn btn-ghost foot-left" onclick="plAuditCopy()">Copy entry ID</button>'+
+        '<button class="btn btn-ghost" onclick="plAuditExport()">Export</button>'+
+        '<button class="btn btn-primary" onclick="closePlModal()">Close</button></div>';
+    },
+    statement: function(){
+      var c = ctx();
+      return ''+
+      '<div class="plm-head"><div class="plm-ic" style="background:#ECFDF5;color:#15803D"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5h7l4 4v11h-11z"/><path d="M11.5 2.5v4h4M7 10.5h6M7 13.5h6"/></svg></div>'+
+        '<div><h3>Pledge statement</h3><p>'+esc(c.name)+(c.sub?' · '+esc(c.sub):'')+'</p></div></div>'+
+      '<div class="plm-body">'+
+        '<div class="aud-ba">'+
+          '<div class="aud-col"><span class="k">Pledge total</span><span class="v">$10,000.00</span></div>'+
+          '<div class="aud-col"><span class="k">Paid to date</span><span class="v closed">$10,000.00</span></div>'+
+          '<div class="aud-col"><span class="k">Remaining</span><span class="v">$0.00</span></div>'+
+        '</div>'+
+        '<div class="plm-f"><label>Instalment history</label><div class="aud-sched">'+
+          '<div class="aud-si paid"><span class="n">✓</span><span>Instalment 1 · May 4, 2025</span><span class="st">Paid</span><span class="amt">$3,333.34</span></div>'+
+          '<div class="aud-si paid"><span class="n">✓</span><span>Instalment 2 · May 4, 2026</span><span class="st">Paid</span><span class="amt">$3,333.33</span></div>'+
+          '<div class="aud-si paid"><span class="n">✓</span><span>Instalment 3 · Nov 1, 2026</span><span class="st">Paid</span><span class="amt">$3,333.33</span></div>'+
+        '</div></div>'+
+        '<dl class="aud-dl">'+
+          '<div><dt>Statement period</dt><dd>May 1, 2025 – Dec 2, 2026</dd></div>'+
+          '<div><dt>Status</dt><dd><span style="color:#15803D;font-weight:600">Fulfilled</span> · pledge paid in full, thank-you issued</dd></div>'+
+          '<div><dt>Designation</dt><dd>Cathedral Restoration · Spring ’26</dd></div>'+
+        '</dl>'+
+      '</div>'+
+      '<div class="plm-foot"><button class="btn btn-ghost foot-left" onclick="plStmtEmail()">Email to donor</button>'+
+        '<button class="btn btn-primary" onclick="plStmtDownload()">Download PDF</button></div>';
     }
   };
 
@@ -1059,6 +1141,10 @@ body {
     }
   };
   window.closePlModal = function(){ overlay.classList.remove('show'); };
+  window.plAuditCopy = function(){ if(window.__plToast) window.__plToast('Audit entry ID copied · AUD-2026-0211-4471'); };
+  window.plAuditExport = function(){ if(window.__plToast) window.__plToast('Audit entry exported · PDF ready to download'); };
+  window.plStmtEmail = function(){ var c=ctx(); if(window.__plToast) window.__plToast('Statement emailed · '+c.name+' · logged on the donor timeline'); closePlModal(); };
+  window.plStmtDownload = function(){ var c=ctx(); if(window.__plToast) window.__plToast('Statement downloaded · '+c.name+' · PDF ready'); };
   window.plWoValidate = function(){
     var reason = document.getElementById('plm-wreason').value;
     var note = (document.getElementById('plm-wnote').value||'').trim();
