@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas feature — by GiveCentral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gc-blue:#1568B2; --gc-blue-d:#0E4C8C; --gc-navy:#12345E;
+    --gc-foot:#2C6FB5; --gc-foot-d:#1C4E86; --gc-bottom:#0D1B33;
+    --ink:#2A3340; --muted:#667085; --line:#E6EAEF; --soft:#F3F8FD; --soft2:#E9F2FB; --ok:#1E8E4E;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55;font-size:15px;}
+  h1,h2,h3,h4{font-family:"Poppins","Segoe UI",Arial,sans-serif;color:var(--gc-navy);margin:0;line-height:1.15;}
+  p{margin:0;}a{text-decoration:none;color:var(--gc-blue);}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px;}
+  .eyebrow{font:700 12px/1 "Poppins";letter-spacing:.12em;text-transform:uppercase;color:var(--gc-blue);}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:700 14px/1 "Poppins";border-radius:40px;padding:14px 26px;cursor:pointer;border:2px solid transparent;}
+  .btn-orange{background:linear-gradient(90deg,#F5881F,#F15A22);color:#fff;box-shadow:0 8px 20px rgba(241,90,34,.26);}
+  .btn-ghost{background:#fff;border-color:#CBD8E6;color:var(--gc-navy);}.btn-ghost:hover{border-color:var(--gc-blue);color:var(--gc-blue);}
+  /* header */
+  .gc-top{background:var(--gc-blue);color:#fff;font-size:13px;}.gc-top .in{display:flex;align-items:center;gap:22px;height:40px;}
+  .gc-lang{background:#fff;color:#333;border-radius:3px;padding:4px 10px;font-size:12px;}
+  .gc-top .right{margin-left:auto;display:flex;gap:22px;}.gc-top .right a{color:#fff;}
+  .gc-nav{background:#fff;border-bottom:1px solid #EEF1F5;position:sticky;top:0;z-index:60;}
+  .gc-nav .in{display:flex;align-items:center;height:76px;gap:26px;}
+  .gc-logo{font:800 26px/1 "Poppins";color:var(--gc-blue);display:flex;align-items:center;gap:8px;}
+  .gc-logo .gc-logo-img{height:42px;width:auto;display:block;}
+  .gc-logo .mk{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--gc-blue),#3b86cf);position:relative;}
+  .gc-logo .mk:after{content:"";position:absolute;inset:8px 7px;border:2.5px solid #fff;border-radius:0 7px 0 7px;}
+  .gc-menu{display:flex;gap:26px;margin-left:12px;font:600 14px/1 "Poppins";color:var(--gc-navy);}
+  .gc-menu a{color:var(--gc-navy);}.gc-menu a.active{color:var(--gc-blue);}
+  .gc-nav .right{margin-left:auto;}
+  .gc-find{background:linear-gradient(90deg,#F5881F,#F15A22);color:#fff;font:700 14px/1 "Poppins";border-radius:40px;padding:14px 26px;}
+  /* breadcrumb */
+  .crumb{background:var(--soft);border-bottom:1px solid var(--line);}
+  .crumb .in{display:flex;align-items:center;gap:8px;padding:12px 0;font:600 12.5px/1 "Poppins";color:var(--muted);}
+  .crumb a{color:var(--gc-blue);}
+  /* hero */
+  .fhero{padding:52px 0 46px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#F7FBFE,#fff);}
+  .fhero .in{display:grid;grid-template-columns:1fr 1.12fr;gap:48px;align-items:center;}
+  .fhero h1{font-size:44px;font-weight:800;margin-top:14px;letter-spacing:-.02em;}
+  .fhero .tag{font-size:19px;color:var(--gc-blue);font-weight:600;margin-top:14px;}
+  .fhero .intro{font-size:16px;color:#47535f;margin-top:16px;max-width:520px;}
+  .fhero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;}
+  /* frame */
+  .frame{border-radius:14px;overflow:hidden;box-shadow:0 26px 60px rgba(16,52,94,.20);border:1px solid #E2E8F0;background:#fff;}
+  .frame .bar{height:36px;background:#EFF3F8;display:flex;align-items:center;gap:7px;padding:0 13px;border-bottom:1px solid #E4EBF2;}
+  .frame .dot{width:10px;height:10px;border-radius:50%;}.dot.r{background:#FF5F57;}.dot.y{background:#FEBC2E;}.dot.g{background:#28C840;}
+  .frame .url{flex:1;margin-left:10px;background:#fff;border-radius:7px;height:22px;font:500 11px/22px "Open Sans";color:#9AA7B6;padding:0 11px;overflow:hidden;white-space:nowrap;}
+  .shot{position:relative;overflow:hidden;background:#fff;height:400px;}
+  .shot iframe{position:absolute;top:0;left:0;border:0;}.shot .veil{position:absolute;inset:0;z-index:2;}
+  /* quick bar */
+  .qbar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:30px;background:#fff;}
+  .qbar .q{padding:18px 22px;border-right:1px solid var(--line);}
+  .qbar .q:last-child{border-right:0;}
+  .qbar .ql{font:700 11px/1 "Poppins";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .qbar .qv{font-size:14.5px;color:var(--gc-navy);font-weight:600;margin-top:7px;}
+  /* sections */
+  .sec{padding:60px 0;}.sec.alt{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .sec h2{font-size:30px;font-weight:700;}.sec .lead{font-size:16px;color:var(--muted);max-width:680px;margin-top:12px;}
+  /* pain */
+  .pain{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;}
+  .pain .pc{border-left:4px solid var(--gc-blue);background:var(--soft2);border-radius:0 12px 12px 0;padding:22px 24px;}
+  .pain .pc h4{font-size:15px;margin-bottom:8px;}.pain .pc p{font-size:14px;color:#47535f;}
+  /* benefits */
+  .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;}
+  .cap{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff;}
+  .cap .ic{width:40px;height:40px;border-radius:10px;background:var(--soft2);color:var(--gc-blue);display:flex;align-items:center;justify-content:center;margin-bottom:13px;}
+  .cap .ic svg{width:19px;height:19px;}
+  .cap h3{font-size:15.5px;font-weight:700;}.cap p{font-size:13.5px;color:var(--muted);margin-top:7px;}
+  /* walkthrough steps */
+  .wsteps{margin-top:30px;display:flex;flex-direction:column;gap:30px;}
+  .wstep{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;}
+  .wstep.rev .wmedia{order:2;}
+  .wn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gc-blue);color:#fff;font:800 15px/1 "Poppins";}
+  .wstep .st{display:flex;align-items:center;gap:12px;}
+  .wstep .st .sl{font:700 11px/1 "Poppins";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .wstep h3{font-size:21px;font-weight:700;margin-top:14px;}
+  .wstep p{font-size:15px;color:#47535f;margin-top:10px;}
+  .scut{position:relative;overflow:hidden;background:#fff;height:300px;}
+  .scut iframe{position:absolute;top:0;left:0;border:0;}.scut .veil{position:absolute;inset:0;z-index:2;}
+  /* use cases */
+  .ucs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;}
+  .uc{border:1px solid var(--line);border-radius:14px;padding:24px;background:#fff;position:relative;}
+  .uc .tag2{font:700 11px/1 "Poppins";letter-spacing:.08em;text-transform:uppercase;color:var(--gc-blue);}
+  .uc h3{font-size:16px;font-weight:700;margin:12px 0 9px;}.uc p{font-size:13.8px;color:var(--muted);}
+  /* tips */
+  .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;}
+  .tip{background:var(--soft2);border-radius:14px;padding:22px;}
+  .tip .n{font:800 13px/1 "Poppins";color:var(--gc-blue);margin-bottom:10px;}
+  .tip p{font-size:14px;color:#3b4654;}
+  /* video */
+  .tour-box{margin-top:14px;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,var(--gc-navy),#0E2D52);min-height:300px;display:flex;align-items:center;justify-content:center;color:#AFC6E0;text-align:center;}
+  .tour-box .play{width:68px;height:68px;border-radius:50%;background:var(--gc-blue);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+  .tour-box .play svg{width:26px;height:26px;}
+  /* faq */
+  .faq{margin-top:30px;max-width:860px;}
+  .faq details{border:1px solid var(--line);border-radius:12px;padding:0;margin-bottom:12px;background:#fff;overflow:hidden;}
+  .faq summary{list-style:none;cursor:pointer;padding:18px 22px;font:700 15.5px/1.3 "Poppins";color:var(--gc-navy);display:flex;align-items:center;justify-content:space-between;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary:after{content:"+";font:700 22px/1 "Poppins";color:var(--gc-blue);}
+  .faq details[open] summary:after{content:"–";}
+  .faq .fa{padding:0 22px 20px;font-size:14.5px;color:#47535f;}
+  /* related */
+  .rel{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;}
+  .rc{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:.15s;}
+  .rc:hover{border-color:var(--gc-blue);box-shadow:0 12px 28px rgba(16,52,94,.1);transform:translateY(-3px);}
+  .rc .thumb{position:relative;height:150px;overflow:hidden;background:#F5F8FC;border-bottom:1px solid var(--line);}
+  .rc .thumb iframe{position:absolute;top:0;left:0;border:0;}.rc .thumb .veil{position:absolute;inset:0;z-index:2;}
+  .rc .rb{padding:16px 18px;display:flex;align-items:center;gap:12px;}
+  .rc .ic{width:38px;height:38px;border-radius:10px;background:var(--soft2);color:var(--gc-blue);display:flex;align-items:center;justify-content:center;font:700 15px/1 "Poppins";flex-shrink:0;}
+  .rc .xn{font:700 14.5px/1.2 "Poppins";color:var(--gc-navy);}.rc .xd{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .rc .arr{margin-left:auto;color:var(--gc-blue);}
+  /* closing */
+  .closing{background:linear-gradient(160deg,var(--gc-blue),var(--gc-blue-d));color:#fff;text-align:center;}
+  .closing h2{color:#fff;font-size:30px;}.closing p{color:#DCEAF8;margin-top:12px;}
+  .closing .cta{display:flex;gap:12px;justify-content:center;margin-top:22px;}
+  .closing .btn-ghost{background:transparent;border-color:rgba(255,255,255,.5);color:#fff;}
+  /* footer */
+  .gc-foot{background:linear-gradient(180deg,var(--gc-foot),var(--gc-foot-d));color:#D7E6F5;padding:48px 0 0;}
+  .gc-foot .cols{display:grid;grid-template-columns:1fr 1fr 1.1fr 1fr 1fr;gap:26px;}
+  .gc-foot h4{font:700 17px/1 "Poppins";color:#fff;margin:0 0 16px;}
+  .gc-foot a{display:block;color:#CFE0F2;font-size:14px;margin-bottom:10px;}
+  .gc-bottom{background:var(--gc-bottom);color:#9FB0C9;margin-top:34px;}
+  .gc-bottom .in{display:flex;align-items:center;justify-content:space-between;padding:16px 0;font-size:13px;}
+  @media(max-width:920px){
+    .fhero .in,.pain,.wstep{grid-template-columns:1fr;}
+    .wstep.rev .wmedia{order:0;}
+    .caps,.ucs,.tips,.rel,.qbar{grid-template-columns:1fr 1fr;}
+    .gc-menu{display:none;}.gc-foot .cols{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:560px){.caps,.ucs,.tips,.rel,.qbar{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="gc-top"><div class="wrap in"><span class="gc-lang">Select Language ▼</span><div class="right"><a href="#">🎧 Support</a><a href="#">👤 Login</a><a href="#">🎁 My Gift Basket (0)</a></div></div></div>
+<header class="gc-nav"><div class="wrap in">
+  <a class="gc-logo" href="atlas-landing.html"><img class="gc-logo-img" src="gc-logo.svg" alt="GiveCentral" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;align-items:center;gap:8px"><span class="mk"></span>giveCentral</span></a>
+  <nav class="gc-menu"><a href="#">HOME</a><a href="#">WHO WE ARE</a><a class="active" href="atlas-landing.html">WHAT WE DO</a><a href="#">WHAT IS NEW</a><a href="#">RESOURCES</a><a href="#">BLOG</a></nav>
+  <div class="right"><a class="gc-find" href="#">FIND YOUR CHARITY</a></div>
+</div></header>
+
+<div class="crumb"><div class="wrap in"><a href="atlas-landing.html">Atlas</a> › <a href="atlas-landing.html#platform">Platform</a> › <span id="cr-name">Feature</span></div></div>
+
+<!-- HERO -->
+<section class="fhero"><div class="wrap in">
+  <div>
+    <span class="eyebrow" id="f-group">Atlas</span>
+    <h1 id="f-name">Feature</h1>
+    <p class="tag" id="f-tag">—</p>
+    <p class="intro" id="f-intro">—</p>
+    <div class="cta"><a class="btn btn-orange" href="atlas-landing.html#demo">Request a demo</a><a class="btn btn-ghost" href="atlas-landing.html#platform">← All modules</a></div>
+  </div>
+  <div class="frame">
+    <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="url" id="f-url">app.givecentral.org/atlas</span></div>
+    <div class="shot"><iframe id="f-embed" scrolling="no"></iframe><div class="veil"></div></div>
+  </div>
+</div></section>
+
+<!-- QUICK BAR -->
+<div class="wrap"><div class="qbar">
+  <div class="q"><div class="ql">Who it's for</div><div class="qv" id="f-aud">—</div></div>
+  <div class="q"><div class="ql">Availability</div><div class="qv">Included in every tier — no feature gating</div></div>
+  <div class="q"><div class="ql">Data source</div><div class="qv">Native GiveCentral sync, in real time</div></div>
+</div></div>
+
+<!-- PROBLEM -->
+<section class="sec"><div class="wrap">
+  <div class="pain">
+    <div>
+      <span class="eyebrow">The problem it solves</span>
+      <h2 id="f-painh">Why it matters</h2>
+      <p class="lead" id="f-pain">—</p>
+    </div>
+    <div class="pc"><h4 id="f-pch">With Atlas</h4><p id="f-pcd">—</p></div>
+  </div>
+</div></section>
+
+<!-- BENEFITS -->
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">What you can do</span>
+  <h2 id="f-benh">Everything in this module</h2>
+  <div class="caps" id="f-caps"></div>
+</div></section>
+
+<!-- WALKTHROUGH -->
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">Step by step</span>
+  <h2 id="f-howh">How to use it</h2>
+  <p class="lead">A guided walk through the real screens — exactly how your team will work day to day.</p>
+  <div class="wsteps" id="f-steps"></div>
+</div></section>
+
+<!-- USE CASES -->
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">In practice</span>
+  <h2>Common ways dioceses use it</h2>
+  <div class="ucs" id="f-ucs"></div>
+</div></section>
+
+<!-- TIPS -->
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">Get the most from it</span>
+  <h2>Tips &amp; best practices</h2>
+  <div class="tips" id="f-tips"></div>
+</div></section>
+
+<!-- VIDEO -->
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">See it in action</span>
+  <h2 id="f-tourh">A 2-minute walkthrough</h2>
+  <p class="lead">Watch how it works with real diocesan data — or request a live demo tailored to your parishes.</p>
+  <div class="tour-box"><div><div class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><span id="f-tourlbl">Product tour video</span><br><span style="opacity:.75;font-size:13px">[Embed walkthrough / interactive demo]</span></div></div>
+</div></section>
+
+<!-- FAQ -->
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">Questions, answered</span>
+  <h2>Frequently asked</h2>
+  <div class="faq" id="f-faq"></div>
+</div></section>
+
+<!-- RELATED -->
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">Works with</span>
+  <h2>Explore related modules</h2>
+  <div class="rel" id="f-rel"></div>
+</div></section>
+
+<!-- CLOSING -->
+<section class="closing sec"><div class="wrap">
+  <h2>See <span id="f-name2">this</span> with your diocese in mind.</h2>
+  <p>A 30-minute walkthrough tailored to your appeal, your funds, and your parishes.</p>
+  <div class="cta"><a class="btn btn-orange" href="atlas-landing.html#demo">Request a demo</a><a class="btn btn-ghost" href="atlas-landing.html">Back to Atlas overview</a></div>
+</div></section>
+
+<footer class="gc-foot"><div class="wrap">
+  <div class="cols">
+    <div><h4>Get to Know us</h4><a href="#">Home</a><a href="#">About Us</a><a href="#">About GiveCentral</a><a href="#">Find Your Charity</a><a href="#">Webinars</a></div>
+    <div><h4>Our Products</h4><a href="#">GiveCentral SmartTools</a><a href="#">GiveCentral Community</a><a href="#">GiveCentral Go</a><a href="#">GiveCentral Connect</a><a href="#">GiveCentral Texting</a><a href="atlas-landing.html" style="color:#fff;font-weight:700">Atlas ★</a></div>
+    <div><h4>Our Services</h4><a href="#">Event Support</a><a href="#">Capital Campaigns &amp; Annual Appeals</a><a href="#">Apps &amp; Integrations</a><a href="#">School Fundraising</a><a href="#">Crowdfunding</a></div>
+    <div><h4>Other Useful Links</h4><a href="#">Resources</a><a href="#">Blog</a><a href="#">Case Studies</a><a href="#">eBooks</a><a href="#">Sitemap</a></div>
+    <div><h4>&nbsp;</h4><a href="#">Media</a><a href="#">Contact Us</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Code of Conduct</a></div>
+  </div>
+  <div class="gc-bottom"><div class="wrap in"><span>©2026 GiveCentral.org v07.14.00</span><span>Privacy · Terms · PCI</span></div></div>
+</div></footer>
+
+<script src="atlas-feature-data.js"></script>
+<script>
+(function(){
+  var CHK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10.5l3.5 3.5L16 5"/></svg>';
+  var F=window.ATLAS_FEATURES||{};
+  // zoom presets for step shots (focus within content-rich upper area)
+  var Z={
+    nav:{zoom:1.75,fx:0.055,fy:0.16}, top:{zoom:1.5,fx:0.5,fy:0.06}, kpi:{zoom:1.55,fx:0.3,fy:0.2},
+    main:{zoom:1.4,fx:0.5,fy:0.38}, mainR:{zoom:1.45,fx:0.62,fy:0.4}, right:{zoom:1.6,fx:0.82,fy:0.3},
+    mid:{zoom:1.5,fx:0.45,fy:0.5}, left:{zoom:1.55,fx:0.26,fy:0.32}, wide:{zoom:1.25,fx:0.5,fy:0.28}
+  };
+  function get(n){try{return new URLSearchParams(location.search).get(n);}catch(e){return null;}}
+  var key=get('f'); if(!key||!F[key]) key='dashboard';
+  var d=F[key];
+  var ids=function(i){return document.getElementById(i);};
+  document.title='Atlas · '+d.name+' — by GiveCentral';
+  ids('cr-name').textContent=d.name;
+  ids('f-group').textContent='Atlas · '+d.group;
+  ids('f-name').textContent=d.name; ids('f-name2').textContent=d.name;
+  ids('f-tag').textContent=d.tag;
+  ids('f-intro').textContent=d.intro;
+  ids('f-aud').textContent=d.audience;
+  ids('f-painh').textContent=d.painh||'Why it matters';
+  ids('f-pain').textContent=d.pain;
+  ids('f-pch').textContent='With '+d.name;
+  ids('f-pcd').textContent=d.promise;
+  ids('f-benh').textContent='Everything '+d.name+' can do';
+  ids('f-howh').textContent='How to use '+d.name;
+  ids('f-tourh').textContent='See '+d.name+' in action';
+  ids('f-tourlbl').textContent=d.name+' — product tour';
+  ids('f-url').textContent='app.givecentral.org/atlas · '+d.name;
+  ids('f-embed').src=d.embed;
+
+  ids('f-caps').innerHTML=d.benefits.map(function(c){
+    return '<div class="cap"><div class="ic">'+CHK+'</div><h3>'+c[0]+'</h3><p>'+c[1]+'</p></div>';
+  }).join('');
+
+  ids('f-steps').innerHTML=d.steps.map(function(s,i){
+    var rev=i%2===1?' rev':'';
+    return '<div class="wstep'+rev+'"><div class="wmedia"><div class="frame">'+
+      '<div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="url">'+d.name+' · step '+(i+1)+'</span></div>'+
+      '<div class="scut" data-z="'+(s.z||'main')+'"><iframe data-embed="'+d.embed+'" scrolling="no"></iframe><div class="veil"></div></div>'+
+      '</div></div>'+
+      '<div class="wcopy"><div class="st"><span class="wn">'+(i+1)+'</span><span class="sl">Step '+(i+1)+'</span></div>'+
+      '<h3>'+s.t+'</h3><p>'+s.d+'</p></div></div>';
+  }).join('');
+
+  ids('f-ucs').innerHTML=d.usecases.map(function(u){
+    return '<div class="uc"><div class="tag2">'+u[0]+'</div><h3>'+u[1]+'</h3><p>'+u[2]+'</p></div>';
+  }).join('');
+
+  ids('f-tips').innerHTML=d.tips.map(function(t,i){
+    return '<div class="tip"><div class="n">TIP '+(i+1)+'</div><p>'+t+'</p></div>';
+  }).join('');
+
+  ids('f-faq').innerHTML=d.faq.map(function(q,i){
+    return '<details'+(i===0?' open':'')+'><summary>'+q[0]+'</summary><div class="fa">'+q[1]+'</div></details>';
+  }).join('');
+
+  ids('f-rel').innerHTML=d.related.map(function(k){var r=F[k];if(!r)return'';
+    return '<a class="rc" href="atlas-feature.html?f='+k+'"><div class="thumb"><iframe data-embed="'+r.embed+'" scrolling="no"></iframe><div class="veil"></div></div>'+
+      '<div class="rb"><span class="ic">'+r.ic+'</span><div><div class="xn">'+r.name+'</div><div class="xd">'+r.tag+'</div></div><span class="arr">→</span></div></a>';
+  }).join('');
+
+  // ---- image placement ----
+  function fitHero(){var s=document.querySelector('.fhero .shot');if(!s)return;var fr=s.querySelector('iframe');var W=s.clientWidth,H=s.clientHeight,sc=W/1440;fr.style.width='1440px';fr.style.height=(H/sc)+'px';fr.style.transform='scale('+sc+')';fr.style.transformOrigin='top left';}
+  function fitThumb(el){var fr=el.querySelector('iframe');if(!fr)return;var W=el.clientWidth,H=el.clientHeight,sc=W/1440;fr.style.width='1440px';fr.style.height=(H/sc)+'px';fr.style.transform='scale('+sc+')';fr.style.transformOrigin='top left';}
+  function placeZoom(cut){var fr=cut.querySelector('iframe');if(!fr)return;var p=Z[cut.dataset.z]||Z.main;var W=cut.clientWidth,H=cut.clientHeight,base=1440,logical=1600;var sc=(W/base)*p.zoom;fr.style.width=base+'px';fr.style.height=logical+'px';var left=W/2-(p.fx*base)*sc;var top=H/2-(p.fy*logical)*sc;left=Math.min(0,Math.max(W-base*sc,left));top=Math.min(0,Math.max(H-logical*sc,top));fr.style.transform='translate('+left+'px,'+top+'px) scale('+sc+')';fr.style.transformOrigin='top left';}
+  function relayout(){fitHero();document.querySelectorAll('.scut').forEach(placeZoom);document.querySelectorAll('.rc .thumb').forEach(fitThumb);}
+  window.addEventListener('load',relayout); window.addEventListener('resize',relayout); relayout();
+
+  // lazy-load the step + related iframes as they approach the viewport
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){var fr=e.target.querySelector('iframe');if(fr&&fr.dataset.embed&&!fr.src){fr.src=fr.dataset.embed;setTimeout(relayout,80);}io.unobserve(e.target);}
+    });},{rootMargin:'350px'});
+    document.querySelectorAll('.scut, .rc .thumb').forEach(function(el){io.observe(el);});
+  } else {
+    document.querySelectorAll('.scut iframe, .rc .thumb iframe').forEach(function(fr){fr.src=fr.dataset.embed;});
+    setTimeout(relayout,120);
+  }
+})();
+</script>
+</body>
+</html>

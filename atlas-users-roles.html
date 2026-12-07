@@ -2518,10 +2518,20 @@ body {
       var initials = avEl ? avEl.textContent.trim() : '';
       var color = avEl && avEl.style.background ? avEl.style.background : 'var(--blue)';
       var isPending = row.style.opacity && parseFloat(row.style.opacity) < 1;
-      var U = { name:name, email:email, role:role, initials:initials, color:color, isPending:isPending, row:row };
+      var roleClass = roleEl ? roleEl.className.replace('role-tag','').trim() : '';
+      var scopeEl = row.querySelector('.scope');
+      var scope = scopeEl ? scopeEl.innerHTML.trim() : '';
+      var llEl = row.querySelector('.last-login');
+      var lastLogin = llEl && llEl.querySelector('b') ? llEl.querySelector('b').textContent.trim() : '';
+      var lastMethod = llEl && llEl.querySelector('span') ? llEl.querySelector('span').textContent.trim() : '';
+      var stEl = row.querySelector('.tag');
+      var status = stEl ? stEl.textContent.trim() : '';
+      var statusClass = stEl ? stEl.className.replace('tag','').trim() : 'green';
+      var U = { name:name, email:email, role:role, roleClass:roleClass, initials:initials, color:color, isPending:isPending,
+                scope:scope, lastLogin:lastLogin, lastMethod:lastMethod, status:status, statusClass:statusClass, row:row };
 
       var menu = [
-        { label: 'View profile',    icon: 'M6 6.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM2 13c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5', action: function(){ go('atlas-donor-360.html'); } },
+        { label: 'View profile',    icon: 'M6 6.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM2 13c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5', action: function(){ if(window.URM && URM.profile){ URM.profile(U); } else { go('atlas-donor-360.html'); } } },
         { label: 'Edit role',       icon: 'M3 9.5l5-5 2 2-5 5h-2v-2zM7 4.5l2 2', action: function(){ go('atlas-role-builder.html'); } },
         { label: 'Change scope',    icon: 'M2 6h10M6 2v8M3.5 4l-1.5 2 1.5 2M10.5 4l1.5 2-1.5 2', action: function(){ if(window.URM) URM.scope(U); } }
       ];
@@ -2782,7 +2792,8 @@ body {
     warn: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L20 19H2L11 3z"/><path d="M11 9v4M11 16v.5"/></svg>',
     key:  '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="11" r="3.5"/><path d="M10 11h9M16 11v3M19 11v4"/></svg>',
     mail: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="12" rx="2"/><path d="M3 7l8 5 8-5"/></svg>',
-    scope:'<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3a13 13 0 010 16M11 3a13 13 0 000 16"/></svg>'
+    scope:'<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3a13 13 0 010 16M11 3a13 13 0 000 16"/></svg>',
+    user: '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="7.5" r="3.5"/><path d="M4 18c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/></svg>'
   };
 
   // ── Suspend (high-friction destructive) ──
@@ -2891,7 +2902,85 @@ body {
     m.primary.addEventListener('click', function(){ m.close(); toast('Magic link sent to '+U.email); });
   }
 
-  window.URM = { suspend:suspend, scope:scope, reset:reset, magic:magic };
+  // ── View profile (rich, read-first) ──
+  function rolePerm(role){
+    var r = String(role||'').toLowerCase();
+    if (r.indexOf('read')!==-1 && r.indexOf('admin')!==-1) return { // Bishop / Admin · read-only
+      desc:'Diocese-wide read-only visibility. Sees every dashboard, report and donor record, but cannot create, edit, approve or export.',
+      can:['View all dashboards','View all reports','View donor records'], cant:['Edit any data','Post or correct gifts','Manage users'] };
+    if (r.indexOf('dev')!==-1 || r.indexOf('director')!==-1 || r.indexOf('cfo')!==-1) return {
+      desc:'Full access across every module. Owns the reporting layer, campaigns, communications and Wealth Engine, and can manage users, roles and access scope.',
+      can:['Full module access','Manage users & roles','Campaigns & reporting','Approve corrections'], cant:['—'] , noCant:true };
+    if (r.indexOf('database')!==-1) return {
+      desc:'Full data administration — donors, gifts, pledges, imports, merges, corrections and the data-health center. Cannot change org settings or billing.',
+      can:['Donors, gifts & pledges','Imports, merges & corrections','Data health & dedupe'], cant:['Billing & org settings','Define new roles'] };
+    if (r.indexOf('parish')!==-1) return {
+      desc:'Administers a single parish — manages that parish’s users, donors, gifts and reports within its scope. No diocese-wide access.',
+      can:['Own-parish users','Own-parish donors & gifts','Own-parish reports'], cant:['Other parishes','Diocese-wide settings','Define new roles'] };
+    if (r.indexOf('admin')!==-1) return {
+      desc:'Full platform administration, including users, roles, security, SSO and integrations across the whole diocese.',
+      can:['Manage users & roles','Security & SSO','Integrations'], cant:['—'], noCant:true };
+    if (r.indexOf('gift')!==-1) return {
+      desc:'Works an assigned portfolio — donors, pledges, tasks, pipeline and communications within scope. No administration or correction rights.',
+      can:['Assigned donors & pledges','Tasks & pipeline','Log gifts & communications'], cant:['Correct or reverse gifts','Manage users','Diocese-wide reports'] };
+    if (r.indexOf('read')!==-1) return {
+      desc:'View-only access to the entities in scope. Cannot create, edit or export any records.',
+      can:['View permitted records','View permitted reports'], cant:['Create or edit data','Export data','Manage users'] };
+    return { desc:'Access is defined by this role’s permissions across the modules in scope.', can:['Permitted modules'], cant:['Out-of-scope modules'] };
+  }
+  function pField(label,val){ return '<div><div style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px">'+label+'</div><div style="font-size:13px;color:var(--text)">'+val+'</div></div>'; }
+  function pCap(kind){ return function(t){ if(t==='—') return ''; var can=kind==='can';
+    return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+(can?'#E7F5EC':'#F1F5F9')+';color:'+(can?'#15803D':'#64748B')+'">'+(can?'✓':'✕')+' '+esc(t)+'</span>'; }; }
+  function pActivity(U){
+    if (U.isPending) return '<div style="border:1px solid var(--border-soft);border-radius:10px;overflow:hidden">'
+      + ['Invitation sent · to '+esc(U.email),'Awaiting first sign-in','Invite link expires in 7 days'].map(function(t,i){
+          return '<div style="display:flex;gap:11px;padding:11px 14px;'+(i?'border-top:1px solid var(--border-soft)':'')+'">'
+            + '<div style="width:7px;height:7px;border-radius:50%;background:#B45309;margin-top:5px;flex-shrink:0"></div>'
+            + '<div style="flex:1"><div style="font-size:12.5px;color:var(--text)">'+t+'</div></div></div>';
+        }).join('') + '</div>';
+    var m = U.lastMethod || 'SSO M365';
+    var acts;
+    var r = String(U.role||'').toLowerCase();
+    if (r.indexOf('gift')!==-1) acts=[['Signed in',(U.lastLogin||'Today')+' · '+m],['Logged a cultivation call','Margaret Sullivan · today'],['Moved a prospect to Solicitation','James & Patricia O’Brien · yesterday'],['Completed 3 follow-up tasks','This week']];
+    else if (r.indexOf('database')!==-1) acts=[['Signed in',(U.lastLogin||'Today')+' · '+m],['Posted batch BX-2026-014','23 gifts · $87,400 · today'],['Merged 2 duplicate constituents','Yesterday'],['Ran donor-list CSV export','3,847 records · 2 days ago']];
+    else if (r.indexOf('read')!==-1) acts=[['Signed in',(U.lastLogin||'Today')+' · '+m],['Viewed Bishop’s dashboard','Today'],['Opened the diocese giving report','Yesterday']];
+    else acts=[['Signed in',(U.lastLogin||'Today')+' · '+m],['Reviewed campaign pacing','Annual Appeal · today'],['Invited a new user','Gift Officer · yesterday'],['Approved a gift correction','3 days ago']];
+    return '<div style="border:1px solid var(--border-soft);border-radius:10px;overflow:hidden">' + acts.map(function(a,i){
+      return '<div style="display:flex;gap:11px;padding:11px 14px;'+(i?'border-top:1px solid var(--border-soft)':'')+'">'
+        + '<div style="width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0"></div>'
+        + '<div style="flex:1"><div style="font-size:12.5px;color:var(--text)">'+esc(a[0])+'</div><div style="font-size:11px;color:var(--text-3);margin-top:1px">'+esc(a[1])+'</div></div></div>';
+    }).join('') + '</div>';
+  }
+  function profile(U){
+    var R = rolePerm(U.role);
+    var pend = !!U.isPending;
+    var statusHtml = pend ? '<span class="tag" style="background:#FEF3C7;color:#B45309">Invitation pending</span>'
+      : (U.status ? '<span class="tag '+(U.statusClass||'green')+'">'+esc(U.status)+'</span>' : '<span class="tag green">Active</span>');
+    var scopeHtml = (U.scope && U.scope.trim()) ? U.scope : '<span class="scope-tag all">All entities</span>';
+    var twofa = pend ? 'Not set up yet' : (/SSO/i.test(U.lastMethod||'') ? 'Enabled · via '+esc(U.lastMethod) : 'Enabled · authenticator app');
+    var body = chip(U)
+      + '<div class="urm-seclabel">Account</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-bottom:14px">'
+        + pField('Status', statusHtml)
+        + pField('Role', '<span class="role-tag '+(U.roleClass||'')+'">'+esc(U.role||'—')+'</span>')
+        + pField('Last sign-in', pend ? 'Never signed in' : esc(U.lastLogin||'—'))
+        + pField('Sign-in method', pend ? 'Pending invite' : esc(U.lastMethod||'—'))
+        + pField('Two-factor', twofa)
+        + pField('Member since', pend ? 'Invitation sent' : 'Diocese onboarding · Jan 2026')
+      + '</div>'
+      + '<div class="urm-seclabel">Access scope</div>'
+      + '<div class="scope" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px">'+scopeHtml+'</div>'
+      + '<div class="urm-seclabel">Role &amp; permissions</div>'
+      + '<div style="font-size:12.5px;color:var(--text-2);line-height:1.5;margin-bottom:11px">'+esc(R.desc)+'</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">'+R.can.map(pCap('can')).join('')+(R.noCant?'':R.cant.map(pCap('cant')).join(''))+'</div>'
+      + '<div class="urm-seclabel">Recent activity</div>'
+      + pActivity(U);
+    var m = build({ ic:'info', icon:ICON.user, title:esc(U.name), sub:esc(U.email),
+      body:body, primaryClass:'blue', primaryLabel:'Edit role', foot:'<span class="urm-audit"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2L9 9"/></svg>Profile is read-only</span>' });
+    m.primary.addEventListener('click', function(){ m.close(); window.location = 'atlas-role-builder.html'; });
+  }
+
+  window.URM = { suspend:suspend, scope:scope, reset:reset, magic:magic, profile:profile };
 })();
 </script>
 
