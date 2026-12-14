@@ -695,13 +695,18 @@
   .hero .mini-stats .s b{color:var(--gold) !important;}
   .hero .mini-stats .s span{color:#9FB0C8 !important;}
 
-  /* === product videos inside browser frames === */
-  .shot.has-vid{background:#000;}
-  .shot.has-vid iframe{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;transform:none !important;border:0 !important;}
+  /* === product video thumbnails (link out to Drive) === */
+  .shot.has-vid{background:#0A1526;}
   .shot.has-vid .veil{display:none !important;}
+  .vidposter{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;background:#0A1526;}
+  .vidposter img{width:100%;height:100%;object-fit:cover;display:block;}
+  .vidposter .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgba(194,146,47,.96);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:transform .15s;}
+  .vidposter:hover .vplay{transform:translate(-50%,-50%) scale(1.08);}
+  .vidposter:focus-visible{outline:3px solid #fff;outline-offset:-3px;}
+  .vidposter .vplay svg{width:24px;height:24px;margin-left:3px;}
+  .vidposter .vlabel{position:absolute;left:14px;bottom:12px;color:#fff;font:700 12.5px/1.2 "DM Sans";text-shadow:0 1px 5px rgba(0,0,0,.7);}
 
-  .tour-box.has-vid{background:#000;padding:0;border-radius:16px;overflow:hidden;position:relative;}
-  .tour-box.has-vid iframe.atl-vid{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .tour-box.has-vid{background:#0A1526;padding:0;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/9;min-height:0;display:block;}
 </style>
 </head>
 <body>
@@ -1299,7 +1304,7 @@
   })();
 
 
-  /* ===== replace product screenshots with Drive videos (click-to-play) ===== */
+  /* ===== product screenshots -> Drive video thumbnails (link out; GitHub-friendly) ===== */
   (function(){
     var VMAP={
       "atlas-dashboard.html":"1cDB6RFErgOY3KEo5H2ZUfBxMZmoWj9H8",
@@ -1316,23 +1321,31 @@
       "atlas-data-sync.html":"1DIbNbfHq7UG3tCN6SyHygZLJNpuHgm7u",
       "atlas-location-manage.html":"1wOEg3EmzpJswo_Tb4GvH1Wh-yx5ST0IF"
     };
-    window.__atlasVid=function(file){ var id=VMAP[file]; return id?('https://drive.google.com/file/d/'+id+'/preview'):null; };
-    var vio=('IntersectionObserver'in window)?new IntersectionObserver(function(es){es.forEach(function(e){var f=e.target;if(e.isIntersecting){if(f.dataset.vsrc&&!f.getAttribute('src')){f.src=f.dataset.vsrc;}vio.unobserve(f);}});},{rootMargin:'400px'}):null;
-    function obs(f){ if(vio) vio.observe(f); else if(f.dataset.vsrc) f.src=f.dataset.vsrc; }
-    function mk(url,id){ var f=document.createElement('iframe'); f.className='atl-vid'; if(id) f.id=id; f.setAttribute('title','Atlas product video'); f.setAttribute('allow','fullscreen'); f.setAttribute('allowfullscreen',''); f.setAttribute('loading','lazy'); f.dataset.vsrc=url; return f; }
-    function toVid(box,url,keepId){ var old=box.querySelector('iframe'); var id=(keepId&&old)?old.id:null; box.classList.add('has-vid'); box.innerHTML=''; var f=mk(url,id); box.appendChild(f); obs(f); }
-    // 1) static screenshots that have a video
+    window.__atlasVidId=function(file){ return VMAP[file]||null; };
+    window.__atlasPoster=function(id,label){
+      var v='https://drive.google.com/file/d/'+id+'/view';
+      var t='https://drive.google.com/thumbnail?id='+id+'&sz=w1600';
+      label=(label||'Atlas').replace(/[<>"]/g,'');
+      return '<a class="vidposter" href="'+v+'" target="_blank" rel="noopener" aria-label="Watch video: '+label+'">'+
+        '<img src="'+t+'" alt="'+label+' \u2014 Atlas product video" loading="lazy">'+
+        '<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>'+
+        '<span class="vlabel">'+label+'</span></a>';
+    };
+    function label(box){ var u=box.closest('.frame'); u=u&&u.querySelector('.url'); if(u){var txt=u.textContent||'';var i=txt.lastIndexOf('\u00b7');return (i>=0?txt.slice(i+1):txt).trim();} return 'Atlas'; }
+    // 1) static screenshot shots that have a video
     document.querySelectorAll('.shot').forEach(function(box){
       if(box.classList.contains('has-vid')) return;
       var fr=box.querySelector('iframe'); if(!fr) return;
       if(fr.id==='hero-shot'||fr.id==='pv-shot') return;
-      var url=window.__atlasVid(fr.getAttribute('data-src')||'');
-      if(url) toVid(box,url,false);
+      var id=window.__atlasVidId(fr.getAttribute('data-src')||'');
+      if(id){ box.classList.add('has-vid'); box.innerHTML=window.__atlasPoster(id, label(box)); }
     });
     // 2) hero (initial = dashboard)
-    (function(){ var hs=document.getElementById('hero-shot'); if(!hs) return; var box=hs.closest('.shot'); var url=window.__atlasVid('atlas-dashboard.html'); if(box&&url) toVid(box,url,true); })();
-    // 3) explorer preview (keep #pv-shot element; initial = dashboard)
-    (function(){ var ps=document.getElementById('pv-shot'); if(!ps) return; var box=ps.closest('.shot'); var url=window.__atlasVid('atlas-dashboard.html'); if(box&&url){ box.classList.add('has-vid'); var veil=box.querySelector('.veil'); if(veil) veil.remove(); ps.className='atl-vid'; ps.removeAttribute('src'); ps.dataset.vsrc=url; obs(ps); } })();
+    (function(){ var hs=document.getElementById('hero-shot'); var box=hs?hs.closest('.shot'):document.querySelector('.hero .shot'); if(!box) return; var id=window.__atlasVidId('atlas-dashboard.html'); if(id){ box.classList.add('has-vid'); box.innerHTML=window.__atlasPoster(id,'Dashboard'); } })();
+    // 3) explorer preview (.xpv-shot, initial = dashboard)
+    (function(){ var box=document.querySelector('.xpv-shot'); if(!box) return; var id=window.__atlasVidId('atlas-dashboard.html'); if(id){ box.classList.add('has-vid'); box.innerHTML=window.__atlasPoster(id,'Dashboard'); } })();
+    // 4) landing product-tour box (dashboard)
+    (function(){ var tb=document.querySelector('.tour-box'); if(!tb) return; var id=window.__atlasVidId('atlas-dashboard.html'); if(id){ tb.className='tour-box has-vid'; tb.innerHTML=window.__atlasPoster(id,'Atlas product tour'); } })();
   })();
 
   // Demo form — accessible client-side validation + success feedback
@@ -1373,10 +1386,13 @@
   (function(){
     var tabs=[].slice.call(document.querySelectorAll('.scenes .scene')); if(!tabs.length) return;
     var shot=document.getElementById('hero-shot'), url=document.getElementById('hero-url');
+    var heroBox=shot?shot.closest('.shot'):document.querySelector('.hero .shot');
     function pick(btn){
       tabs.forEach(function(t){t.setAttribute('aria-selected','false');});
       btn.setAttribute('aria-selected','true');
-      if(shot){ var _f=btn.getAttribute('data-src'); var _v=window.__atlasVid&&window.__atlasVid(_f); shot.src=_v||_f; }
+      var _f=btn.getAttribute('data-src'), _lbl=btn.getAttribute('data-label');
+      var _id=window.__atlasVidId&&window.__atlasVidId(_f);
+      if(heroBox){ if(_id){ heroBox.classList.add('has-vid'); heroBox.innerHTML=window.__atlasPoster(_id,_lbl); } else { heroBox.classList.remove('has-vid'); heroBox.innerHTML='<iframe id="hero-shot" tabindex="-1" title="Atlas product screen preview" scrolling="no" src="'+_f+'"></iframe><div class="veil" aria-hidden="true"></div>'; } }
       if(url) url.textContent='app.givecentral.org/atlas · '+btn.getAttribute('data-label');
       if(window.__atlasFit) setTimeout(window.__atlasFit,40);
     }
@@ -1422,9 +1438,10 @@
     var tmr;
     function setScreen(k,name){
       if(!pv.shot) return; clearTimeout(tmr);
-      tmr=setTimeout(function(){ var f=SCREEN[k]; var v=window.__atlasVid&&window.__atlasVid(f); var box=pv.shot.closest&&pv.shot.closest('.shot');
-        if(v){ if(box) box.classList.add('has-vid'); if(pv.shot.getAttribute('src')!==v){ pv.shot.src=v; } }
-        else { if(box) box.classList.remove('has-vid'); if(f && pv.shot.getAttribute('src')!==f){ pv.shot.src=f; } if(window.__atlasFit) setTimeout(window.__atlasFit,70); }
+      tmr=setTimeout(function(){ var f=SCREEN[k]; var box=document.querySelector('.xpv-shot'); if(!box) return;
+        var id=window.__atlasVidId&&window.__atlasVidId(f);
+        if(id){ box.classList.add('has-vid'); box.innerHTML=window.__atlasPoster(id,name); }
+        else { box.classList.remove('has-vid'); box.innerHTML='<iframe id="pv-shot" tabindex="-1" title="Atlas module screen preview" scrolling="no" src="'+f+'"></iframe><div class="veil" aria-hidden="true"></div>'; if(window.__atlasFit) setTimeout(window.__atlasFit,70); }
         if(pv.url) pv.url.textContent='app.givecentral.org/atlas · '+name; },200);
     }
     function show(r){
