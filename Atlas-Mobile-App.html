@@ -355,6 +355,11 @@ body.android .hero-search{border-radius:26px}
 .set-row{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--border2)}
 .set-row:last-child{border-bottom:0}
 .set-row .sl{flex:1;font-size:14.5px} .set-row .sv{font-size:13px;color:var(--text3)} .set-row .chev{color:var(--text4);font-size:17px}
+.segrow{display:flex;gap:6px;flex-wrap:wrap}
+.segpill{flex:1;text-align:center;min-width:64px;padding:11px 6px;border:1px solid var(--border2);border-radius:9px;font-size:12.5px;font-weight:600;color:var(--text3);cursor:pointer;background:#fff;user-select:none}
+.segpill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.segpill:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#app.ts-small #appbody{zoom:0.92} #app.ts-large #appbody{zoom:1.1}
 .switch.sm{width:42px;height:25px}.switch.sm::after{width:19px;height:19px}
 .gsum{margin:6px 16px 12px;background:var(--navy);border-radius:16px;padding:14px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center}
 
@@ -412,7 +417,7 @@ html,body{height:100%;margin:0;background:#0e1a2e;overscroll-behavior:none}
     <div id="homeres" style="padding:0 20px"></div>
     <div id="home-body">
     <div class="kpi-grid">
-      <div class="kpi" onclick="go('donors')"><div class="kpi-top"><div class="kpi-ic" style="background:var(--blue-pale);color:var(--blue)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"></circle><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"></path><path d="M16 5.2a3.2 3.2 0 010 6M18 20c0-2.4-.8-4-2-5"></path></svg></div><div class="lbl">Active donors</div></div><div class="val serif">3,847</div><div class="d"><span class="up">↑ 8%</span> <span class="mut">retention</span></div></div>
+      <div class="kpi" onclick="go('donors')"><div class="kpi-top"><div class="kpi-ic" style="background:var(--blue-pale);color:var(--blue)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"></circle><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"></path><path d="M16 5.2a3.2 3.2 0 010 6M18 20c0-2.4-.8-4-2-5"></path></svg></div><div class="lbl">Active donors</div></div><div class="val serif">9</div><div class="d"><span class="mut">My portfolio · 3 at risk</span></div></div>
       <div class="kpi" onclick="go('pipeline')"><div class="kpi-top"><div class="kpi-ic" style="background:#F3E8FF;color:var(--purp)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"></path></svg></div><div class="lbl">Pipeline value</div></div><div class="val serif">$340k</div><div class="d"><span class="mut">28 prospects · 6 solicit.</span></div></div>
     </div>
     <div class="sect" style="padding-top:18px"><span class="l">Today's meetings · 6</span></div>
@@ -468,7 +473,7 @@ function tabbar(active){
 function d360hero(tiles){
   var d=currentDonor;
   return `<div class="d360-hero">
-    <div class="d360-nav"><div class="nbtn" onclick="go('donors')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ntitle">Donor 360</div><div style="width:36px"></div></div>
+    <div class="d360-nav"><div class="nbtn" onclick="d360Back()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ntitle">Donor 360</div><div style="width:36px"></div></div>
     <div class="d360-sep"></div>
     <div class="d360-id">${av(d,'lg')}<div style="flex:1"><div class="nm">${d.name}</div><div class="rl">${d.parish} · ${d.tag} donor · Donor since ${d.since}</div></div></div>
     <div class="tiles">${tiles}</div>
@@ -575,7 +580,10 @@ function donorMatch(seg,d){
   if(seg==='New') return d.tag==='New this year';
   return d.tag===seg;
 }
-function segCount(seg){ for(var i=0;i<DSEGS.length;i++){ if(DSEGS[i].k===seg) return DSEGS[i].c[donorScope]; } return null; }
+/* Single source of truth: every donor count is derived live from the DONORS array. */
+function dCount(seg){ var n=0; for(var i=0;i<DONORS.length;i++){ if(donorMatch(seg,DONORS[i])) n++; } return n; }
+window.dCount=dCount;
+function segCount(seg){ return dCount(seg); }
 function setDonorScope(){ donorScope = donorScope==='mine'?'all':'mine'; render(); }
 window.setDonorScope=setDonorScope;
 function donorRow(d){
@@ -677,14 +685,29 @@ function openStage(k){ currentProspect=PMAP[k]||currentProspect; selStage=curren
 function pickStage(s){ selStage=s; render(); }
 function commitStage(){ var was=currentProspect.stage; currentProspect.stage=selStage; toast(was===selStage?('Stage unchanged · '+selStage):('✓ '+currentProspect.name.split(' ')[0].replace(/[^A-Za-z].*$/,'')+' moved to '+selStage)); pipeStage='All'; go('pipeline'); }
 
-function searchDonors(inp, target, home){
+var homeQ='';   /* persisted Home search query (so Back restores results) */
+var donorQ='';  /* persisted Donors-tab search query */
+function matchDonors(q){
   const norm=s=>s.toLowerCase().replace(/[’'.,]/g,'').replace(/\s+/g,' ');
-  const q=norm(inp.value.trim());
+  const nq=norm((q||'').trim());
+  if(!nq) return [];
+  return DONORS.filter(d=> norm(d.name+' '+d.tag+' '+d.addr).includes(nq));
+}
+function homeResultsHTML(q){
+  if(!(q&&q.trim())) return '';
+  const m=matchDonors(q);
+  if(!m.length) return emptyState('No donors match “'+q+'”');
+  return `<div class="res-head">${m.length} match${m.length>1?'es':''}</div>`+m.map(donorRow).join('');
+}
+function searchDonors(inp, target, home){
+  const q=inp.value;
+  if(home){ homeQ=q; } else { donorQ=q; }
   const el=document.querySelector(target); if(!el) return;
-  if(home && !q){ el.innerHTML=''; return; }
-  const m=DONORS.filter(d=> norm(d.name+' '+d.tag+' '+d.addr).includes(q));
+  if(home){ el.innerHTML=homeResultsHTML(q); return; }
+  const m=matchDonors(q);
+  if(!q.trim()){ render(); return; }
   if(!m.length){ el.innerHTML=emptyState('No donors match “'+inp.value+'”'); return; }
-  el.innerHTML=(home?`<div class="res-head">${m.length} match${m.length>1?'es':''}</div>`:'')+m.map(donorRow).join('')+(home?'':'<div style="height:96px"></div>');
+  el.innerHTML=m.map(donorRow).join('')+'<div style="height:96px"></div>';
 }
 
 /* ---------- screens ---------- */
@@ -809,20 +832,21 @@ const SCREENS = {
 
   donors(){
     var seg=donorSeg, sc=SCOPES[donorScope];
-    var list=DONORS.filter(function(d){ return donorMatch(seg,d); });
-    var total=segCount(seg); if(total==null) total=list.length;
-    var riskN=segCount('At risk');
+    var searching=!!(donorQ&&donorQ.trim());
+    var list=searching ? matchDonors(donorQ) : DONORS.filter(function(d){ return donorMatch(seg,d); });
+    var total=list.length;
+    var riskN=dCount('At risk');
     return `
     <div class="appbar"><div>
       <div class="dscope" onclick="setDonorScope()"><h2 style="margin:0">${sc.l}</h2><span class="dcaret">\u25BE</span></div>
-      <div class="greet" style="padding:2px 0 0">${sc.n} donors assigned</div>
+      <div class="greet" style="padding:2px 0 0">${dCount('All')} donors assigned</div>
     </div>${avSR()}</div>
     <div class="dsticky">
       <div class="search" style="margin:0 16px 10px">
         <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4 4"/></svg>
-        <input class="sinp" placeholder="Search donors by name" oninput="searchDonors(this,'#donorlist')">
+        <input class="sinp" placeholder="Search donors by name" value="${donorQ}" oninput="searchDonors(this,'#donorlist')">
       </div>
-      <div class="chiprow dchips">${DSEGS.map(function(s){ var on=seg===s.k; var risk=s.flag==='risk'; return '<span class="chip '+(on?'on':'')+(risk&&!on?' risk':'')+'" onclick="setDonorSeg(\''+s.k+'\')">'+s.k+' <b>'+s.c[donorScope]+'</b></span>'; }).join('')}</div>
+      <div class="chiprow dchips">${DSEGS.map(function(s){ var on=seg===s.k; var risk=s.flag==='risk'; return '<span class="chip '+(on?'on':'')+(risk&&!on?' risk':'')+'" onclick="setDonorSeg(\''+s.k+'\')">'+s.k+' <b>'+dCount(s.k)+'</b></span>'; }).join('')}</div>
     </div>
     <div style="padding:2px 16px 0">
       <div class="attn-banner" onclick="setDonorSeg('At risk')">
@@ -833,7 +857,7 @@ const SCREENS = {
     </div>
     <div class="sect" style="padding:10px 20px 6px"><span class="l">${seg==='All'?'Donors':seg}</span><span class="r" data-toast="Sorted by lifetime giving" style="color:var(--text4);font-weight:600;font-size:12px">Showing ${list.length} of ${total} \u00b7 Lifetime \u25BE</span></div>
     <div class="list" id="donorlist">
-      ${list.map(donorRow).join('')}
+      ${list.length ? list.map(donorRow).join('') : emptyState(searching ? ('No donors match “'+donorQ+'”') : 'No donors in this view')}
       <div style="height:96px"></div>
     </div>
     <div class="fab">AI</div>`;
@@ -966,7 +990,7 @@ const SCREENS = {
       <div class="pt">You're all set, Sarah</div>
       <div class="ps">Your diocese workspace is ready. Jump in and find a donor, prep a brief, or log a gift.</div>
       <div style="flex:1"></div>
-      <button class="btn primary" onclick="go('home')">Go to Home</button>
+      <button class="btn primary" onclick="enterApp()">Enter Atlas</button>
     </div>`;
   },
 
@@ -1000,13 +1024,13 @@ const SCREENS = {
     <div class="greet" style="padding-top:2px">Find a donor</div>
     <div class="hero-search">
       <svg class="k" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.5" cy="7.5" r="5.4"/><path d="M12 12l4 4"/></svg>
-      <input class="sinp" style="color:var(--text)" placeholder="Search name, address, or ZIP" oninput="homeSearch(this)">
+      <input class="sinp" style="color:var(--text)" placeholder="Search name, address, or ZIP" value="${homeQ}" oninput="homeSearch(this)">
     </div>
-    <div id="homeres" style="padding:0 20px"></div>
-    <div id="home-body">
+    <div id="homeres" style="padding:0 20px">${homeResultsHTML(homeQ)}</div>
+    <div id="home-body"${homeQ&&homeQ.trim()?' style="display:none"':''}>
     <div class="kpi-grid">
-      <div class="kpi" onclick="go('donors')"><div class="kpi-top"><div class="kpi-ic" style="background:var(--blue-pale);color:var(--blue)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/><path d="M16 5.2a3.2 3.2 0 010 6M18 20c0-2.4-.8-4-2-5"/></svg></div><div class="lbl">Active donors</div></div><div class="val serif">3,847</div><div class="d"><span class="up">↑ 8%</span> <span class="mut">retention</span></div></div>
-      <div class="kpi" onclick="go('pipeline')"><div class="kpi-top"><div class="kpi-ic" style="background:#F3E8FF;color:var(--purp)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></div><div class="lbl">Pipeline value</div></div><div class="val serif">$340k</div><div class="d"><span class="mut">28 prospects · 6 solicit.</span></div></div>
+      <div class="kpi" onclick="go('donors')"><div class="kpi-top"><div class="kpi-ic" style="background:var(--blue-pale);color:var(--blue)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/><path d="M16 5.2a3.2 3.2 0 010 6M18 20c0-2.4-.8-4-2-5"/></svg></div><div class="lbl">Active donors</div></div><div class="val serif">${dCount('All')}</div><div class="d"><span class="mut">My portfolio · ${dCount('At risk')} at risk</span></div></div>
+      <div class="kpi" onclick="go('pipeline')"><div class="kpi-top"><div class="kpi-ic" style="background:#F3E8FF;color:var(--purp)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></div><div class="lbl">Pipeline value</div></div><div class="val serif">${money(PROSPECTS.reduce(function(s,p){return s+p.ask;},0))}</div><div class="d"><span class="mut">${PROSPECTS.length} prospects · ${PROSPECTS.filter(function(p){return p.stage==='Solicitation';}).length} solicit.</span></div></div>
     </div>
     <div class="sect" style="padding-top:18px"><span class="l">Today's meetings · 6</span></div>
     <div class="mtg" onclick="go('briefs')">
@@ -1023,7 +1047,7 @@ const SCREENS = {
     </div>
     <div class="sect"><span class="l">Needs attention</span></div>
     <div class="attn">
-      <div class="a" onclick="go('tasks')"><span class="dot" style="background:var(--rose)"></span><div style="flex:1;font-size:13.5px">3 tasks overdue · $84k at risk</div><span class="chev" style="color:var(--text4)">›</span></div>
+      <div class="a" onclick="go('tasks')"><span class="dot" style="background:var(--rose)"></span><div style="flex:1;font-size:13.5px">${(function(){var n=TASKS.filter(function(t){return t.od;}).length; return n+' task'+(n===1?'':'s')+' overdue';})()} · needs follow-up</div><span class="chev" style="color:var(--text4)">›</span></div>
       <div class="a" onclick="go('notifications')"><span class="dot" style="background:var(--amber)"></span><div style="flex:1;font-size:13.5px">2 approvals pending</div><span class="chev" style="color:var(--text4)">›</span></div>
     </div>
     <div style="height:96px"></div>
@@ -1084,7 +1108,7 @@ const SCREENS = {
       <div class="sect"><span class="l">Contact</span></div>
       <div class="cblock">
         <div class="crow"><div class="cic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M2 4l6 4.5L14 4"/></svg></div><div style="flex:1"><div class="k">PREFERRED EMAIL</div><div class="v">${currentDonor.email}</div></div><div class="cact" onclick="go('logact')">Email</div></div>
-        <div class="crow"><div class="cic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h3l1.5 4-2 1.5a9 9 0 004 4l1.5-2 4 1.5v3a1 1 0 01-1 1A11 11 0 013 4a1 1 0 01-1-1Z"/></svg></div><div style="flex:1"><div class="k">MOBILE</div><div class="v">${currentDonor.phone}</div></div><div class="cact" onclick="go('call')">Call</div></div>
+        <div class="crow"><div class="cic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h3l1.5 4-2 1.5a9 9 0 004 4l1.5-2 4 1.5v3a1 1 0 01-1 1A11 11 0 013 4a1 1 0 01-1-1Z"/></svg></div><div style="flex:1"><div class="k">MOBILE</div><div class="v">${currentDonor.phone}</div></div><div class="cact" onclick="event.stopPropagation();editPhone()" style="margin-right:6px">Edit</div><div class="cact" onclick="go('call')">Call</div></div>
         <div class="crow"><div class="cic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 14s5-3.5 5-8a5 5 0 00-10 0c0 4.5 5 8 5 8Z"/><circle cx="8" cy="6" r="1.8"/></svg></div><div style="flex:1"><div class="k">ADDRESS</div><div class="v">${currentDonor.addr}</div></div><div class="cact" onclick="openMap('${currentDonor.addr}')">Map</div></div>
       </div>
       <div class="sect"><span class="l">Segments & tags</span></div>
@@ -1401,8 +1425,14 @@ const SCREENS = {
     </div>
     <div class="set-cap">Display</div>
     <div class="set-group">
-      <div class="set-row"><div class="sl">Default landing</div><div class="sv">Home ›</div></div>
-      <div class="set-row"><div class="sl">Text size</div><div class="sv">Default ›</div></div>
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px">
+        <div style="display:flex;align-items:center"><div class="sl">Default landing</div><div class="sv">${LAND_LBL[PREFS.landing]}</div></div>
+        <div class="segrow">${['home','donors','pipeline','tasks'].map(function(k){return '<span class="segpill'+(PREFS.landing===k?' on':'')+'" role="button" tabindex="0" onclick="event.stopPropagation();setPref(\'landing\',\''+k+'\')">'+LAND_LBL[k]+'</span>';}).join('')}</div>
+      </div>
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px">
+        <div style="display:flex;align-items:center"><div class="sl">Text size</div><div class="sv">${TEXT_LBL[PREFS.text]}</div></div>
+        <div class="segrow">${['small','default','large'].map(function(k){return '<span class="segpill'+(PREFS.text===k?' on':'')+'" role="button" tabindex="0" onclick="event.stopPropagation();setPref(\'text\',\''+k+'\')">'+TEXT_LBL[k]+'</span>';}).join('')}</div>
+      </div>
     </div>
     <div style="padding:16px"><button class="btn ghost" style="color:var(--rose);border-color:#f4c4d1" onclick="go('signin')">Sign out</button></div>
     <div style="height:80px"></div>`;
@@ -1473,6 +1503,16 @@ const CFG = {
 };
 let screen='splash', obSlide=0, stateView='loading', campView='overview', taskView='mine';
 var guruMsgs=[], guruAtt=[]; var donorSeg='All'; var donorScope='mine';
+/* ---------- user preferences (persisted across sessions) ---------- */
+var LAND_LBL={home:'Home',donors:'Donors',pipeline:'Pipeline',tasks:'Tasks'};
+var TEXT_LBL={small:'Small',default:'Default',large:'Large'};
+var PREFS={landing:'home', text:'default'};
+try{ var _sp=JSON.parse(localStorage.getItem('atlasPrefs')||'{}'); if(_sp&&typeof _sp==='object'){ if(LAND_LBL[_sp.landing]) PREFS.landing=_sp.landing; if(TEXT_LBL[_sp.text]) PREFS.text=_sp.text; } }catch(e){}
+function savePrefs(){ try{ localStorage.setItem('atlasPrefs', JSON.stringify(PREFS)); }catch(e){} }
+function applyPrefs(){ var app=document.getElementById('app'); if(app){ app.classList.remove('ts-small','ts-default','ts-large'); app.classList.add('ts-'+(PREFS.text||'default')); } }
+function setPref(k,v){ if(PREFS[k]===v){ return; } PREFS[k]=v; savePrefs(); applyPrefs(); toast(k==='landing' ? ('Default screen set to '+LAND_LBL[v]) : ('Text size set to '+TEXT_LBL[v])); render(); }
+function enterApp(){ go(LAND_LBL[PREFS.landing] ? PREFS.landing : 'home'); }
+window.setPref=setPref; window.enterApp=enterApp; window.applyPrefs=applyPrefs;
 const os = /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
 document.body.classList.add(os);
 const NAVY='#0e1a2e';
@@ -1489,9 +1529,13 @@ function render(){
   if(cfg.tab===false){ tb.style.display='none'; } else { tb.style.display='flex'; tb.innerHTML=tabbar(cfg.tab); }
 }
 let navHist=[];
-function go(name){ if(name==='gifts')name='donors'; if(name==='events')name='more'; if(screen && screen!==name && name!=='splash') navHist.push(screen); screen=name; if(name==='onboarding') obSlide=0; render(); }
+function go(name){ if(name==='gifts')name='donors'; if(name==='events')name='more'; if(screen && screen!==name && name!=='splash') navHist.push(screen); screen=name; if(name==='onboarding') obSlide=0; if(name==='home') homeQ=''; if(name==='donors') donorQ=''; render(); }
 function back(){ var p; var auth={splash:1,signin:1,signup:1,otp:1,onboarding:1,notify:1,welcome:1}; do{ p=navHist.pop(); }while(p && auth[p]); screen=p||'more'; render(); }
 window.back=back;
+/* Donor 360 back: skip the Donor-360 tab family so it returns to the screen you
+   came from (e.g. Search Results with the query preserved), not the Donors tab. */
+function d360Back(){ var auth={splash:1,signin:1,signup:1,otp:1,onboarding:1,notify:1,welcome:1}; var fam={d360:1,d360act:1,d360con:1,intel:1}; var p; do{ p=navHist.pop(); }while(p && (auth[p]||fam[p])); screen=p||'donors'; render(); }
+window.d360Back=d360Back;
 function obNext(){ obSlide++; render(); }
 function setState(v){ stateView=v; render(); }
 function setCamp(v){ campView=v; render(); }
@@ -1501,9 +1545,11 @@ function filterRows(inp, sel){
   document.querySelectorAll('#appbody '+sel).forEach(r=>{ r.style.display = r.textContent.toLowerCase().includes(q)?'':'none'; });
 }
 window.go=go; window.obNext=obNext; window.setState=setState; window.setCamp=setCamp; window.setTask=setTask; window.filterRows=filterRows; window.searchDonors=searchDonors;
-function homeSearch(inp){ var q=inp.value.trim(); var body=document.getElementById("home-body"); var res=document.getElementById("homeres"); if(!q){ if(body)body.style.display=""; if(res)res.innerHTML=""; return; } if(body)body.style.display="none"; searchDonors(inp,"#homeres",true); }
+function homeSearch(inp){ homeQ=inp.value; var q=inp.value.trim(); var body=document.getElementById("home-body"); var res=document.getElementById("homeres"); if(!q){ homeQ=''; if(body)body.style.display=""; if(res)res.innerHTML=""; return; } if(body)body.style.display="none"; searchDonors(inp,"#homeres",true); }
 window.homeSearch=homeSearch;
 window.openDonor=openDonor; window.avSR=avSR;
+function editPhone(){ var cur=currentDonor.phone||''; var v=window.prompt('Update mobile number for '+currentDonor.name, cur); if(v===null) return; v=(v||'').trim(); if(!/^[0-9+().\-\s]{7,}$/.test(v)){ toast('⚠ Enter a valid phone number'); return; } if(v===cur){ toast('Mobile number unchanged'); return; } currentDonor.phone=v; if(DMAP[currentDonor.k]) DMAP[currentDonor.k].phone=v; toast('✓ Mobile number updated'); render(); }
+window.editPhone=editPhone;
 function toast(m){var t=document.getElementById('app-toast');if(!t){t=document.createElement('div');t.id='app-toast';t.className='app-toast';document.getElementById('app').appendChild(t);}t.textContent=m;t.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.classList.remove('show');},2200);}
 function chipPick(el){var p=el.parentNode;for(var i=0;i<p.children.length;i++){p.children[i].classList.remove('on');}el.classList.add('on');}
 var logType='Call';
@@ -1642,7 +1688,7 @@ document.getElementById('appbody').addEventListener('click',function(e){
   const chip=e.target.closest('.chip'); if(chip && !chip.getAttribute('onclick')){ if(chip.closest('.tagwrap')){ chip.classList.toggle('on'); } else { chipPick(chip); } return; }
   const sw=e.target.closest('.switch'); if(sw && !sw.getAttribute('onclick')){ toggleSw(sw); return; }
   const nrow=e.target.closest('.nrow'); if(nrow && !nrow.getAttribute('onclick')){ toast('Marked as read'); return; }
-  const srow=e.target.closest('.set-row'); if(srow && !srow.querySelector('.switch')){ var lb=srow.querySelector('.sl'); var lab=lb?lb.textContent.trim():'Setting'; toast(/sync now/i.test(lab)?'Synced just now ✓':(lab+' updated')); return; }
+  const srow=e.target.closest('.set-row'); if(srow && !srow.querySelector('.switch') && !srow.querySelector('.segrow')){ var lb=srow.querySelector('.sl'); var lab=lb?lb.textContent.trim():'Setting'; toast(/sync now/i.test(lab)?'Synced just now ✓':(lab+' updated')); return; }
   const sc=e.target.closest('.sched .s'); if(sc){ toast('Opening pre-meeting brief…'); return; }
   const cc=e.target.closest('.ccard'); if(cc){ var nm=cc.querySelector('div'); toast('Opening '+(nm?nm.textContent.trim():'campaign')); return; }
   const sug=e.target.closest('.sug'); if(sug){ toast('Guru is searching your database…'); return; }
@@ -1651,6 +1697,7 @@ document.getElementById('appbody').addEventListener('click',function(e){
   const tt=e.target.closest('[data-toast]'); if(tt){ toast(tt.getAttribute('data-toast')); }
 });
 render();
+applyPrefs();
 </script>
 <style>
 .av{position:relative;overflow:hidden;font-weight:700}
