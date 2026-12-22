@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GiveCentral Atlas — Advanced Query</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root{
+  --navy:#0E1E35; --navy-2:#152844; --blue:#2563EB; --blue-mid:#3B82F6; --blue-light:#DBEAFE; --blue-pale:#EFF6FF;
+  --teal:#0D9488; --teal-light:#CCFBF1; --green:#15803D; --green-light:#DCFCE7; --amber:#D97706; --amber-light:#FEF3C7;
+  --rose:#BE185D; --purple:#7C3AED; --purple-light:#EDE9FE; --gold:#B45309;
+  --text:#0F172A; --text-2:#334155; --text-3:#64748B; --border:#E2E8F0; --border-soft:#EDF2F7;
+  --surface:#F8FAFC; --white:#FFFFFF; --sidebar-w:220px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.05);
+  --shadow-md:0 4px 16px rgba(15,23,42,.06),0 2px 4px rgba(15,23,42,.04);
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased;}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.flex{display:flex;} .gap-8{gap:8px;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--navy);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sidebar-logo{padding:16px 16px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sidebar-search{margin:12px 12px 6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;}
+.sidebar-search svg{width:13px;height:13px;color:rgba(255,255,255,.3);flex-shrink:0;}
+.sidebar-search input{background:none;border:none;outline:none;width:100%;font-size:12px;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;cursor:pointer;}
+.sidebar-search input::placeholder{color:rgba(255,255,255,.3);}
+.sidebar-scroll{flex:1;}
+.nav-group{padding:8px 8px 0;}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);padding:0 10px;margin-bottom:4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;transition:all .15s;margin-bottom:1px;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);}
+.nav-item.active{background:var(--blue);color:white;}
+.nav-item svg{width:14px;height:14px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:600;}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.2);color:white;}
+.nav-badge.alert{background:#EF4444;color:white;}
+.nav-subwrap{margin:2px 0 4px 20px;border-left:1.5px solid rgba(255,255,255,.12);}
+.nav-subwrap .nav-item{padding-left:14px;font-size:11.5px;margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;}
+.sidebar-user{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px;cursor:pointer;}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:500;color:rgba(255,255,255,.75);}
+.user-role{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{background:white;border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.topbar-title{font-size:14px;font-weight:600;color:var(--text);}
+.topbar-date{font-size:12px;color:var(--text-3);}
+.topbar-search{flex:1;max-width:460px;margin:0 18px;background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:text;}
+.topbar-search svg{width:13px;height:13px;color:var(--text-3);}
+.topbar-search input{background:none;border:none;outline:none;width:100%;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;}
+.topbar-search kbd{margin-left:auto;font-size:10.5px;background:white;border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--text-3);}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.tb-notif{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-3);position:relative;}
+.tb-notif:hover{background:var(--surface);}
+.tb-notif svg{width:16px;height:16px;}
+.notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#EF4444;border:1.5px solid #fff;}
+
+.dash{padding:22px 24px 60px;}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3);margin-bottom:6px;}
+.crumb svg{width:9px;height:9px;}
+.crumb a:hover{color:var(--blue);}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;}
+.page-title{font-family:'DM Serif Display',serif;font-size:27px;line-height:1.1;}
+.page-sub{font-size:13px;color:var(--text-3);margin-top:4px;max-width:620px;}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid transparent;transition:all .15s;white-space:nowrap;}
+.btn svg{width:13px;height:13px;}
+.btn-primary{background:var(--blue);color:white;box-shadow:0 1px 4px rgba(37,99,235,.25);}
+.btn-primary:hover{background:#1D4ED8;}
+.btn-secondary{background:white;color:var(--text-2);border-color:var(--border);}
+.btn-secondary:hover{border-color:#CBD5E1;background:var(--surface);}
+.btn-ghost{background:transparent;color:var(--blue);}
+.btn-ghost:hover{background:var(--blue-pale);}
+.btn-sm{padding:6px 10px;font-size:12px;}
+
+/* split button */
+.split{display:inline-flex;position:relative;}
+.split .btn-primary{border-top-right-radius:0;border-bottom-right-radius:0;}
+.split .caret{background:#1D4ED8;color:#fff;border:none;border-left:1px solid rgba(255,255,255,.25);border-radius:0 8px 8px 0;padding:0 10px;cursor:pointer;display:flex;align-items:center;}
+.split .caret:hover{background:#1E40AF;}
+.split .caret svg{width:12px;height:12px;}
+.split-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);padding:5px;min-width:230px;z-index:40;display:none;}
+.split-menu.show{display:block;}
+.split-menu button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:none;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;font-family:'DM Sans';}
+.split-menu button:hover{background:var(--blue-pale);}
+.split-menu .mt{font-weight:600;font-size:12.5px;color:var(--navy);}
+.split-menu .md{font-size:11px;color:var(--text-3);margin-top:1px;}
+.split-menu svg{width:14px;height:14px;color:var(--blue);margin-top:1px;flex-shrink:0;}
+
+.aq-intro{background:linear-gradient(120deg,#0E1E35,#1E3A5F);border-radius:14px;padding:16px 20px;color:#fff;display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+.aq-intro .ic{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.aq-intro .ic svg{width:20px;height:20px;color:#C8A04A;}
+.aq-intro h3{font-size:14.5px;font-weight:700;margin-bottom:2px;}
+.aq-intro p{font-size:12px;color:rgba(255,255,255,.72);max-width:760px;line-height:1.5;}
+
+.panel{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden;}
+.lib-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--border-soft);}
+.lib-search{flex:1;min-width:240px;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;transition:border-color .13s,box-shadow .13s;}
+.lib-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.lib-search svg{width:16px;height:16px;color:var(--text-3);flex-shrink:0;}
+.lib-search input{border:none;outline:none;background:none;font-size:13.5px;font-family:'DM Sans';width:100%;color:var(--text);}
+.lib-clear{display:none;border:none;background:none;color:var(--text-3);cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:6px;flex-shrink:0;}
+.lib-clear:hover{background:var(--surface);color:var(--text);}
+.lib-search.has-text .lib-clear{display:inline-flex;}
+/* active-filter bar */
+.active-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--border-soft);background:#FCFDFE;}
+.active-bar .ab-count{font-size:12.5px;color:var(--text-2);font-weight:600;}
+.active-bar .ab-count b{color:var(--navy);font-variant-numeric:tabular-nums;}
+.active-bar .ab-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+.achip{display:inline-flex;align-items:center;gap:7px;background:var(--blue-pale);border:1px solid var(--blue-light);color:var(--blue);border-radius:99px;padding:3px 5px 3px 11px;font-size:11.5px;font-weight:600;}
+.achip .ac-k{color:var(--text-3);font-weight:500;}
+.achip button{border:none;background:none;color:var(--blue);cursor:pointer;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;}
+.achip button:hover{background:#fff;}
+.ab-clear{margin-left:auto;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;}
+.ab-clear:hover{text-decoration:underline;}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:14px;padding:12px 16px;border-bottom:1px solid var(--border-soft);background:#FCFDFE;}
+@media(max-width:860px){.filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.filters{grid-template-columns:minmax(0,1fr);}}
+.fld{display:flex;flex-direction:column;gap:4px;}
+.fld label{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);}
+.fld input{font-family:'DM Sans';font-size:12.5px;color:var(--text);padding:8px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;min-width:130px;cursor:pointer;height:38px;}
+.fld select{appearance:none;-webkit-appearance:none;font-family:'DM Sans';font-size:12.5px;font-weight:500;color:var(--text);padding:8px 32px 8px 11px;border:1px solid var(--border);border-radius:8px;width:100%;min-width:0;cursor:pointer;height:38px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2364748B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4.5l3 3 3-3'/></svg>") no-repeat right 11px center;transition:border-color .13s,box-shadow .13s;}
+.fld select:hover{border-color:#CBD5E1;}
+.fld select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+/* row context menu */
+.row-menu{position:absolute;z-index:150;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);padding:5px;min-width:194px;}
+.rm-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font:500 12.5px 'DM Sans',sans-serif;color:var(--text);}
+.rm-item:hover{background:var(--blue-pale);color:var(--blue);}
+.rm-item svg{width:14px;height:14px;color:var(--text-3);flex-shrink:0;}
+.rm-item:hover svg{color:var(--blue);}
+.rm-item.danger{color:#DC2626;} .rm-item.danger svg{color:#DC2626;}
+.rm-item.danger:hover{background:#FEF2F2;color:#B91C1C;}
+.rm-sep{height:1px;background:var(--border-soft);margin:4px 2px;}
+.chk{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-2);cursor:pointer;user-select:none;}
+.chk input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;}
+
+/* library filter pills */
+.filt-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border-soft);}
+.filt-row .fl-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);margin-right:2px;}
+.fpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;transition:all .14s;user-select:none;}
+.fpill svg{width:13px;height:13px;}
+.fpill:hover{border-color:#CBD5E1;background:var(--surface);}
+.fpill.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 1px 4px rgba(37,99,235,.25);}
+.fpill.on.gold{background:#B7892E;border-color:#B7892E;}
+.fpill .fp-count{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.22);padding:0 6px;border-radius:99px;}
+.fpill:not(.on) .fp-count{background:var(--surface);color:var(--text-3);}
+
+/* include scope toggles */
+.scope-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;background:#FCFDFE;border-bottom:1px solid var(--border-soft);}
+.scope-bar .sb-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);}
+.stog{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--text-3);cursor:pointer;transition:all .14s;user-select:none;}
+.stog .sbox{width:15px;height:15px;border-radius:5px;border:1.5px solid #CBD5E1;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stog .sbox svg{width:10px;height:10px;color:#fff;opacity:0;}
+.stog.on{border-color:var(--blue);background:var(--blue-pale);color:var(--blue);}
+.stog.on .sbox{background:var(--blue);border-color:var(--blue);}
+.stog.on .sbox svg{opacity:1;}
+.stog .sicn{width:13px;height:13px;}
+
+.bulkbar{display:none;align-items:center;gap:12px;padding:10px 16px;background:var(--blue-pale);border-bottom:1px solid var(--blue-light);font-size:12.5px;color:var(--navy);font-weight:600;}
+.bulkbar.show{display:flex;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.tbl thead th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);padding:11px 14px;border-bottom:1px solid var(--border);background:#FCFDFE;white-space:nowrap;cursor:pointer;}
+.tbl thead th:hover{color:var(--blue);}
+.tbl tbody td{padding:12px 14px;border-bottom:1px solid var(--border-soft);vertical-align:middle;}
+.tbl tbody tr:hover{background:var(--blue-pale);}
+.qname{color:var(--blue);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;}
+.qname:hover{text-decoration:underline;}
+.star{cursor:pointer;color:#CBD5E1;}
+.star.on{color:#F59E0B;}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface);color:var(--text-2);border:1px solid var(--border);}
+.tag.fmt-dyn{background:var(--blue-pale);color:var(--blue);border-color:var(--blue-light);}
+.tag.fmt-sta{background:#F3F4F6;color:#6B7280;border-color:#E5E7EB;}
+.rowmenu{color:var(--text-3);cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:700;letter-spacing:1px;}
+.rowmenu:hover{background:var(--surface);}
+.muted{color:var(--text-3);}
+.recs{font-variant-numeric:tabular-nums;font-weight:600;}
+
+/* empty state */
+.empty-state{padding:36px 20px;text-align:center;}
+.empty-state h4{font-size:15px;color:var(--navy);margin-bottom:5px;}
+.empty-state p{font-size:12.5px;color:var(--text-3);max-width:460px;margin:0 auto 16px;}
+
+/* templates */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+.tpl-card{border:1px solid var(--border);border-radius:11px;padding:13px;text-align:left;cursor:pointer;background:#fff;transition:all .15s;}
+.tpl-card:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,.08);}
+.tpl-card .ti{width:30px;height:30px;border-radius:8px;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.tpl-card .tn{font-weight:700;font-size:13px;color:var(--navy);}
+.tpl-card .td{font-size:11.5px;color:var(--text-3);margin-top:3px;line-height:1.45;}
+
+/* EDITOR */
+#editor{display:none;}
+.ed-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);padding:0 2px;}
+.ed-tab{padding:11px 16px;font-size:13px;font-weight:600;color:var(--text-3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.ed-tab:hover{color:var(--text-2);}
+.ed-tab.on{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* estimate bar */
+.est-bar{display:flex;align-items:center;gap:16px;padding:13px 18px;background:linear-gradient(90deg,#EAF2FF 0%,#F6FAFF 55%,#FCFDFE 100%);border-bottom:1px solid var(--border-soft);position:relative;}
+.est-bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);opacity:.5;}
+.est-num{display:flex;align-items:baseline;gap:6px;flex-shrink:0;}
+.est-num b{font-family:'DM Serif Display',serif;font-size:26px;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+.est-num span{font-size:11px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.est-div{width:1px;align-self:stretch;margin:2px 0;background:var(--border-soft);flex-shrink:0;}
+.est-sentence{flex:1;display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text-2);line-height:1.5;}
+.est-sentence .est-ico{flex-shrink:0;margin-top:1px;color:var(--blue);opacity:.9;}
+.est-sentence b{color:var(--navy);font-weight:600;}
+.est-sentence .est-sub{color:var(--text-3);font-weight:500;}
+.est-live{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;font-size:10.5px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.05em;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.22);padding:4px 9px 4px 8px;border-radius:999px;}
+.est-live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(22,163,74,.5);animation:estPulse 2s infinite;}
+@keyframes estPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45);}70%{box-shadow:0 0 0 6px rgba(22,163,74,0);}100%{box-shadow:0 0 0 0 rgba(22,163,74,0);}}
+@media (prefers-reduced-motion:reduce){.est-live .dot{animation:none;}}
+/* no-conditions state: softer, neutral, with a dashed funnel */
+.est-bar.is-all{background:linear-gradient(90deg,#F1F5F9 0%,#F8FAFC 60%,#FCFDFE 100%);}
+.est-bar.is-all::before{background:var(--text-3);opacity:.3;}
+.est-bar.is-all .est-sentence .est-ico{color:var(--text-3);opacity:.7;stroke-dasharray:2.5 2;}
+.est-bar.is-all .est-num b{color:var(--text-2);}
+
+.include-bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 16px;background:#FCFDFE;border-bottom:1px solid var(--border-soft);font-size:12.5px;}
+.include-bar .lbl{font-weight:600;color:var(--text-2);}
+.two-pane{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;padding:16px;}
+.pane{border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;background:#fff;}
+.pane-head{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border-soft);font-weight:700;font-size:13px;color:var(--navy);}
+.pane-head .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--text-3);}
+.tree-search{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--border-soft);background:#FCFDFE;}
+.tree-search svg{width:13px;height:13px;color:var(--text-3);}
+.tree-search input{border:none;outline:none;background:none;font-size:12.5px;font-family:'DM Sans';width:100%;}
+.tree{overflow-y:auto;max-height:42vh;min-height:220px;padding:6px 4px 10px;flex:1;}
+.tsec{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);padding:8px 10px 3px;}
+.tnode{user-select:none;}
+.tgroup{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);}
+.tgroup:hover{background:var(--surface);}
+.tgroup .car{width:12px;height:12px;transition:transform .15s;flex-shrink:0;color:var(--text-3);}
+.tgroup.open .car{transform:rotate(90deg);}
+.tfield{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--text-2);}
+.tfield:hover{background:var(--blue-pale);color:var(--blue);}
+.tfield .fpin{margin-left:auto;color:#CBD5E1;opacity:0;font-size:12px;}
+.tfield:hover .fpin{opacity:1;}
+.tfield .fpin.on{color:#F59E0B;opacity:1;}
+.tchildren{margin-left:14px;border-left:1px solid var(--border-soft);padding-left:4px;}
+.kind{width:17px;height:17px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;}
+.kind.d{background:var(--blue-pale);color:var(--blue);}
+.kind.a{background:var(--purple-light);color:var(--purple);}
+.kind.x{background:var(--teal-light);color:var(--teal);}
+.kind.l{background:#F1F5F9;color:#64748B;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--border-soft);font-size:11px;color:var(--text-3);background:#FCFDFE;}
+.legend span{display:flex;align-items:center;gap:6px;}
+
+/* condition groups */
+.crit-body{padding:12px;flex:1;overflow-y:auto;max-height:42vh;min-height:220px;}
+.cgroup{border:1.5px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:#FCFDFE;}
+.cgroup.active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.cgroup.nested{background:#fff;}
+.cg-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.cg-match{font-size:11.5px;color:var(--text-2);display:flex;align-items:center;gap:6px;}
+.cg-match select{font-family:'DM Sans';font-size:11.5px;font-weight:700;color:var(--blue);border:1px solid var(--blue-light);border-radius:7px;padding:3px 7px;background:var(--blue-pale);cursor:pointer;}
+.cg-active-tag{margin-left:auto;font-size:10px;font-weight:700;color:var(--blue);background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:99px;padding:2px 9px;text-transform:uppercase;letter-spacing:.04em;}
+.cg-set-active{margin-left:auto;font-size:11px;color:var(--text-3);cursor:pointer;border:1px dashed var(--border);border-radius:99px;padding:2px 9px;}
+.cg-set-active:hover{color:var(--blue);border-color:var(--blue);}
+.cond-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:7px;background:#fff;}
+.cond-main{flex:1;min-width:0;}
+.cond-field{font-weight:600;color:var(--navy);font-size:12.5px;}
+.cond-expr{font-size:11.5px;color:var(--text-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.vchip{background:var(--blue-pale);color:var(--blue);border:1px solid var(--blue-light);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;}
+.cond-acts{display:flex;gap:2px;}
+.ic-btn{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-3);cursor:pointer;border:none;background:none;}
+.ic-btn:hover{background:var(--surface);color:var(--text);}
+.ic-btn svg{width:13px;height:13px;}
+.cg-foot{display:flex;gap:8px;margin-top:4px;}
+.cg-add{font-size:11.5px;font-weight:600;color:var(--blue);background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:8px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+.cg-add:hover{background:var(--blue-light);}
+.cg-add.ghost{background:#fff;color:var(--text-3);border:1px dashed var(--border);}
+.cg-add.ghost:hover{color:var(--blue);border-color:var(--blue);}
+.crit-empty{color:var(--text-3);font-size:12.5px;text-align:center;padding:30px 16px;line-height:1.6;}
+/* merge query panel */
+.merge-wrap{display:flex;flex-direction:column;gap:9px;}
+.merge-head{font-size:12.5px;color:var(--text-2);background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:8px;}
+.merge-head svg{color:var(--blue);flex-shrink:0;}
+.mq-card{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fff;}
+.mq-ic{width:28px;height:28px;border-radius:7px;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mq-name{font-weight:700;font-size:13px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mq-meta{font-size:11px;color:var(--text-3);}
+.mq-n{font-size:12px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;flex-shrink:0;}
+.merge-op{padding:0 4px;}
+.merge-op select{width:100%;}
+.merge-result{background:var(--navy);color:#fff;border-radius:10px;padding:11px 14px;font-size:13px;}
+.merge-result b{font-family:'DM Serif Display',serif;font-size:19px;margin-right:4px;}
+.merge-foot{margin-top:2px;}
+
+.col-list,.sort-list{padding:12px 14px;}
+/* sort rows */
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:#fff;}
+.srow .sdrag{color:#CBD5E1;cursor:grab;font-size:13px;}
+.srow .snum{width:22px;height:22px;border-radius:6px;background:var(--blue-pale);color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.q-select{appearance:none;-webkit-appearance:none;font-family:'DM Sans';font-size:13px;font-weight:500;color:var(--text);padding:9px 30px 9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2364748B' stroke-width='1.6' stroke-linecap='round'><path d='M3 4.5l3 3 3-3'/></svg>") no-repeat right 11px center;cursor:pointer;height:38px;}
+.q-select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.seg-dir{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;flex-shrink:0;height:38px;}
+.seg-dir button{border:none;background:#fff;font:600 12px 'DM Sans';color:var(--text-3);padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.seg-dir button svg{width:12px;height:12px;}
+.seg-dir button+button{border-left:1px solid var(--border);}
+.seg-dir button.on{background:var(--blue);color:#fff;}
+/* sort rows */
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:#fff;}
+.srow .sdrag{color:#CBD5E1;cursor:grab;font-size:13px;}
+.srow .snum{width:22px;height:22px;border-radius:6px;background:var(--blue-pale);color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.q-select{appearance:none;-webkit-appearance:none;font-family:'DM Sans';font-size:13px;font-weight:500;color:var(--text);padding:9px 30px 9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2364748B' stroke-width='1.6' stroke-linecap='round'><path d='M3 4.5l3 3 3-3'/></svg>") no-repeat right 11px center;cursor:pointer;height:38px;}
+.q-select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.seg-dir{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;flex-shrink:0;height:38px;}
+.seg-dir button{border:none;background:#fff;font:600 12px 'DM Sans';color:var(--text-3);padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.seg-dir button svg{width:12px;height:12px;}
+.seg-dir button+button{border-left:1px solid var(--border);}
+.seg-dir button.on{background:var(--blue);color:#fff;}
+.col-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:7px;background:#fff;font-size:12.5px;}
+.col-item .drag{color:#CBD5E1;cursor:grab;}
+.col-item .cname{font-weight:600;color:var(--navy);flex:1;}
+.col-item .cpath{font-size:11px;color:var(--text-3);}
+.hint{font-size:12px;color:var(--text-3);padding:14px 16px;line-height:1.6;}
+
+.opt-wrap{padding:20px;max-width:720px;}
+.opt-group{margin-bottom:20px;}
+.opt-group:last-child{margin-bottom:0;}
+.opt-glabel{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:0 0 9px 2px;}
+.opt-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.opt-row{display:flex;align-items:center;gap:13px;padding:15px 16px;border-bottom:1px solid var(--border-soft);transition:background .12s;}
+.opt-row:last-child{border-bottom:none;}
+.opt-row:hover{background:#FAFBFF;}
+.opt-ic{width:34px;height:34px;flex-shrink:0;border-radius:9px;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;}
+.opt-ic svg{width:17px;height:17px;}
+.opt-row .oi{flex:1;min-width:0;}
+.opt-row .ot{font-weight:600;font-size:13.5px;color:var(--navy);}
+.opt-row .od{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.45;}
+.opt-row .oc{flex-shrink:0;display:flex;align-items:center;gap:8px;}
+.opt-sel{height:38px;min-width:150px;padding:0 34px 0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:13px;font-weight:500;color:var(--navy);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%232563EB' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;cursor:pointer;}
+.opt-sel:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
+.opt-num{height:38px;width:130px;padding:0 12px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:13px;color:var(--navy);text-align:right;}
+.opt-num:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
+.opt-num::placeholder{color:#94A3B8;font-weight:400;}
+.switch{width:40px;height:23px;border-radius:99px;background:#CBD5E1;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.switch.on{background:var(--blue);}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.switch.on::after{left:19px;}
+
+.res-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-soft);background:#FCFDFE;font-size:12.5px;}
+.res-count{font-weight:700;color:var(--navy);}
+.res-tbl-wrap{overflow:auto;max-height:520px;}
+.ed-foot{display:flex;align-items:center;gap:10px;padding:13px 16px;border-top:1px solid var(--border);position:sticky;bottom:0;background:#fff;z-index:6;border-radius:0 0 14px 14px;box-shadow:0 -6px 18px rgba(15,23,42,.06);}
+.ed-foot .ef-meta{font-size:12px;color:var(--text-3);margin-right:auto;}
+.ed-foot .ef-meta b{color:var(--navy);font-variant-numeric:tabular-nums;}
+#editor .panel{overflow:visible;}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;opacity:0;transition:opacity .15s;}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.98);width:min(540px,93vw);max-height:88vh;background:#fff;border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.3);z-index:101;opacity:0;transition:opacity .15s,transform .15s;display:flex;flex-direction:column;overflow:hidden;}
+.modal.show,.scrim.show{opacity:1;}
+.modal.show{transform:translate(-50%,-50%) scale(1);}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border-soft);}
+.modal-head h3{font-size:16px;font-weight:700;color:var(--navy);}
+.modal-x{cursor:pointer;color:var(--text-3);font-size:18px;line-height:1;}
+.modal-body{padding:18px;overflow-y:auto;}
+.modal-foot{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--border-soft);}
+.mf{margin-bottom:14px;}
+.mf label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-3);margin-bottom:5px;}
+.mf label .req{color:#DC2626;}
+.mf select,.mf input{width:100%;font-family:'DM Sans';font-size:13px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);}
+.mf .help{font-size:11.5px;color:var(--text-3);margin-top:5px;line-height:1.5;}
+.m-err{display:none;align-items:center;gap:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:12px;font-weight:600;border-radius:9px;padding:9px 12px;margin-bottom:14px;}
+.m-err.show{display:flex;}
+.mf input.invalid,.mf select.invalid{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+.m-err{display:none;align-items:center;gap:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:12px;font-weight:600;border-radius:9px;padding:9px 12px;margin-bottom:14px;}
+.m-err.show{display:flex;}
+.mf input.invalid,.mf select.invalid{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+.enum-box{border:1px solid var(--border);border-radius:9px;max-height:180px;overflow-y:auto;padding:5px;}
+.enum-box label{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer;border-radius:7px;margin:0;}
+.enum-box label:hover{background:var(--blue-pale);}
+.enum-box input[type=checkbox]{width:16px;height:16px;flex:0 0 auto;accent-color:var(--blue);cursor:pointer;margin:0;padding:0;}
+.enum-hint{font-size:11.5px;color:var(--text-3);margin-top:6px;}
+/* searchable query combobox */
+.qcombo{position:relative;}
+.qcombo .qc-input{position:relative;}
+.qcombo .qc-input input{width:100%;font-family:'DM Sans';font-size:13px;padding:10px 34px 10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);}
+.qcombo .qc-input input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.qcombo .qc-input input.invalid{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+.qcombo .qc-car{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--text-3);pointer-events:none;}
+.qcombo.sel .qc-input input{font-weight:600;color:var(--navy);}
+.qlist{position:absolute;z-index:120;top:calc(100% + 5px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);max-height:230px;overflow:auto;padding:5px;display:none;}
+.qlist.show{display:block;}
+.qitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;}
+.qitem:hover{background:var(--blue-pale);}
+.qitem .qi-ic{width:26px;height:26px;border-radius:7px;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.qitem .qi-ic svg{width:13px;height:13px;}
+.qitem .qi-body{flex:1;min-width:0;}
+.qitem .qi-name{font-weight:600;font-size:12.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qitem .qi-meta{font-size:11px;color:var(--text-3);}
+.qitem .qi-r{font-size:11px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums;flex-shrink:0;}
+.qlist .qempty{padding:12px;text-align:center;color:var(--text-3);font-size:12px;}
+.tc-group-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:14px 0 7px;}
+.tc-group-label:first-child{margin-top:0;}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.type-card{border:1.5px solid var(--border);border-radius:10px;padding:10px 11px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:all .13s;background:#fff;}
+.type-card:hover{border-color:#CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,.05);}
+.type-card.sel{border-color:var(--blue);background:var(--blue-pale);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.type-card .ti{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.type-card .ti svg{width:16px;height:16px;}
+.ti.blue{background:var(--blue-pale);color:var(--blue);} .ti.green{background:var(--green-light);color:var(--green);} .ti.teal{background:var(--teal-light);color:var(--teal);}
+.ti.purple{background:var(--purple-light);color:var(--purple);} .ti.amber{background:var(--amber-light);color:var(--amber);} .ti.rose{background:#FCE7F3;color:var(--rose);}
+.type-card .tcbody{flex:1;min-width:0;}
+.type-card .tn{font-weight:700;font-size:12.5px;color:var(--navy);}
+.type-card .tdz{font-size:10.5px;color:var(--text-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.type-card .tc-count{font-size:10.5px;font-weight:700;color:var(--text-3);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:2px 8px;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.type-card.sel .tc-count{background:#fff;color:var(--blue);border-color:var(--blue-light);}
+.save-summary{display:flex;align-items:center;gap:10px;background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:12.5px;color:var(--text-2);}
+.save-summary b{color:var(--navy);font-variant-numeric:tabular-nums;}
+.save-summary .ss-ic{width:26px;height:26px;border-radius:7px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.save-note{display:flex;align-items:flex-start;gap:8px;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.45;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;}
+.save-note b{font-weight:600;}
+.save-note svg{flex-shrink:0;margin-top:1px;}
+.save-note.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E;}
+.do-list{display:flex;flex-direction:column;gap:9px;}
+.do-opt{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:11px;padding:12px 13px;cursor:pointer;transition:all .14s;background:#fff;position:relative;}
+.do-opt:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,.09);transform:translateY(-1px);}
+.do-opt .di{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.do-opt .di svg{width:18px;height:18px;}
+.do-opt .di.blue{background:var(--blue-pale);color:var(--blue);}
+.do-opt .di.purple{background:var(--purple-light);color:var(--purple);}
+.do-opt .di.green{background:var(--green-light);color:var(--green);}
+.do-opt .di.amber{background:var(--amber-light);color:var(--amber);}
+.do-opt .dtext{flex:1;min-width:0;}
+.do-opt .dn{font-weight:700;font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:8px;}
+.do-opt .dd{font-size:11.5px;color:var(--text-3);margin-top:2px;}
+.do-opt .dchev{color:#CBD5E1;flex-shrink:0;}
+.do-opt:hover .dchev{color:var(--blue);}
+.do-rec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--blue);border-radius:99px;padding:2px 7px;}
+.do-opt.primary{border-color:var(--blue-light);background:linear-gradient(90deg,#F5F9FF,#fff);}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.2);font-size:13px;z-index:200;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(max-width:900px){ .two-pane{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 89.83 25" style="width:170px;height:auto;display:block" aria-label="Atlas by GiveCentral"><g><line fill="none" stroke="#C79D46" stroke-width=".5" x1="1.21" y1="23.79" x2="12.07" y2="13.53"/><line fill="none" stroke="#C79D46" stroke-width=".5" x1="12.07" y1="13.53" x2="24.14" y2="7.49"/><line fill="none" stroke="#C79D46" stroke-width=".5" x1="24.14" y1="7.49" x2="36.22" y2="3.27"/><line fill="none" stroke="#C79D46" stroke-width=".5" x1="24.14" y1="7.49" x2="27.77" y2="19.57"/><circle fill="#fff" cx="1.21" cy="23.79" r="1.21"/><circle fill="#fff" cx="12.07" cy="13.53" r="1.51"/><circle fill="#fff" cx="24.14" cy="7.49" r="1.66"/><circle fill="#fff" cx="27.77" cy="19.57" r="1.06"/><circle fill="none" stroke="#C79E48" stroke-width=".5" opacity=".8" cx="36.22" cy="3.27" r="3.02"/><circle fill="#C79E48" cx="36.22" cy="3.27" r="2.11"/></g><text x="43" y="16" fill="#fff" font-family="DM Serif Display, serif" font-size="14">Atlas</text></svg></div>
+  <a href="atlas-search.html" style="display:block"><div class="sidebar-search"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l2.5 2.5"/></svg><input type="text" placeholder="Search donors, gifts…" readonly></div></a>
+  <div class="sidebar-scroll">
+    <div class="nav-group">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="atlas-dashboard.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1.5" y="1.5" width="4" height="4" rx="1.2"/><rect x="8.5" y="1.5" width="4" height="4" rx="1.2"/><rect x="1.5" y="8.5" width="4" height="4" rx="1.2"/><rect x="8.5" y="8.5" width="4" height="4" rx="1.2"/></svg>Dashboard</a>
+      <a class="nav-item" href="atlas-donors-list.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="4.5" r="3"/><path d="M1 13c0-2.8 2.2-5 5-5h1c2.8 0 5 2.2 5 5"/></svg>Donors<span class="nav-badge">3,847</span></a>
+      <a class="nav-item" href="atlas-gifts-pledges.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 1.5v11M2 6.5h10"/></svg>Gifts &amp; pledges<span class="nav-badge">142</span></a>
+      <a class="nav-item" href="atlas-campaign-dashboard.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 8.5l2.5-2.5 2 2 2.5-2.5 2 2"/><rect x="1.5" y="1.5" width="11" height="11" rx="2"/></svg>Campaigns</a>
+      <a class="nav-item" href="atlas-reports.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 3h11M1.5 7h7M1.5 11h5"/></svg>Reports</a>
+      <div class="nav-subwrap">
+        <a class="nav-item" href="atlas-reports.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 3.5h10M2 7h10M2 10.5h10"/></svg>Standard reports</a>
+        <a class="nav-item active" href="atlas-advanced-query.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="7" cy="3.5" rx="5" ry="2"/><path d="M2 3.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7M2 7c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Advanced Query</a>
+      </div>
+    </div>
+    <div class="nav-group" style="margin-top:8px">
+      <div class="nav-label">Fundraising</div>
+      <a class="nav-item" href="atlas-pipeline.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v4M7 10v.5"/></svg>Prospect pipeline<span class="nav-badge">28</span></a>
+      <a class="nav-item" href="atlas-tasks.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><path d="M1.5 6h11M5 2.5v2M9 2.5v2"/></svg>Tasks &amp; reminders<span class="nav-badge alert">7</span></a>
+      <a class="nav-item" href="atlas-communications.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 3.5h10v7H2zM2 6.5h10M5 3.5v3"/></svg>Communications</a>
+      <a class="nav-item" href="atlas-events-dashboard.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="3" width="10" height="9" rx="1.5"/><path d="M2 6h10M5 2v2M9 2v2"/></svg>Events</a>
+    </div>
+    <div class="nav-group" style="margin-top:8px">
+      <div class="nav-label">Intelligence</div>
+      <a class="nav-item" href="atlas-guru-ai.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="5" r="3.5"/><path d="M5 10c0 2 4 2 4 0M4.5 8.5c-2 1-3 3.5-3 4.5M9.5 8.5c2 1 3 3.5 3 4.5"/></svg>Guru AI</a>
+      <a class="nav-item" href="atlas-reports.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 11l3-3 2 2 3-3 2 2"/><rect x="2" y="2" width="10" height="10" rx="1.5"/></svg>Analytics</a>
+    </div>
+    <div class="nav-group" style="margin-top:8px">
+      <div class="nav-label">Admin</div>
+      <a class="nav-item" href="atlas-users-roles.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="10" cy="5.5" r="2"/><path d="M1 12c0-2 1.7-3.5 4-3.5s4 1.5 4 3.5M9 12c0-1.5 1.2-2.7 3-2.7"/></svg>Users &amp; roles</a>
+      <a class="nav-item" href="atlas-integrations.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="4" cy="7" r="2.5"/><circle cx="10" cy="7" r="2.5"/><path d="M6.5 7h1"/></svg>Integrations</a>
+      <a class="nav-item" href="atlas-sync.html"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 7a5 5 0 0110 0M12 11a5 5 0 01-10 0M11 4l1.5-1L13 2M3 10l-1.5 1L1 12"/></svg>Sync</a>
+    </div>
+  </div>
+  <div class="sidebar-user"><div class="user-avatar">SR</div><div><div class="user-name">Sarah Reynolds</div><div class="user-role">Development Director</div></div></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Advanced Query</span>
+    <span class="topbar-date">Tuesday, December 22, 2026</span>
+    <a href="atlas-search.html" class="topbar-search"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l2.5 2.5"/></svg><input type="text" placeholder="Search donors, gifts, campaigns…" readonly style="cursor:pointer"><kbd>⌘K</kbd></a>
+    <div class="topbar-right">
+      <a href="atlas-notifications.html" class="tb-notif" title="Notifications"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7.5 2a5 5 0 015 5v3l1 2H2l1-2V7a5 5 0 015-5zM6 13a1.5 1.5 0 003 0"/></svg><div class="notif-dot"></div></a>
+    </div>
+  </div>
+
+  <div class="dash">
+    <!-- ===== LIBRARY ===== -->
+    <div id="library">
+      <div class="crumb"><a href="atlas-dashboard.html">Atlas</a> <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2l3 3-3 3"/></svg> <a href="atlas-reports.html">Reports</a> <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2l3 3-3 3"/></svg> <span>Advanced Query</span></div>
+      <div class="page-head">
+        <div>
+          <div class="page-title">Advanced Query</div>
+          <div class="page-sub">Build precise, reusable queries across every record in Atlas — then turn any field in the system into report columns or an export.</div>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-secondary" onclick="openMerge()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/></svg> New merge query</button>
+          <button class="btn btn-primary" onclick="openNewQuery()"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg> New query</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="lib-toolbar">
+          <div class="lib-search" id="libSearchWrap"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="libFind" type="text" placeholder="Search saved queries by name or description…" oninput="renderLibrary()"><button class="lib-clear" id="libClear" title="Clear search" onclick="clearSearch()">✕</button></div>
+          <button class="btn btn-secondary" onclick="openCategories()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h10M2 7h10M2 10h6"/></svg> Edit categories</button>
+          <button class="btn btn-secondary" onclick="openColumns()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="10" height="10" rx="1.5"/><path d="M6 2v10"/></svg> Columns</button>
+        </div>
+        <div class="filters">
+          <div class="fld"><label>Category</label><select id="fCat" onchange="renderLibrary()"></select></div>
+          <div class="fld"><label>Type</label><select id="fType" onchange="renderLibrary()"></select></div>
+          <div class="fld"><label>Layout</label><select id="fLayout" onchange="renderLibrary()"><option>All layouts</option><option>Multi-row</option><option>Single-row</option></select></div>
+          <div class="fld"><label>Format</label><select id="fFormat" onchange="renderLibrary()"><option>All formats</option><option>Dynamic</option><option>Static</option></select></div>
+          <div class="fld"><label>Created by</label><select id="fBy" onchange="renderLibrary()"></select></div>
+        </div>
+        <div class="filt-row">
+          <span class="fl-label">Quick filters</span>
+          <span class="fpill" id="fp-mine" onclick="toggleFilt('mine')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="5" r="2.6"/><path d="M2.5 12c0-2.2 2-3.8 4.5-3.8s4.5 1.6 4.5 3.8"/></svg> Mine <span class="fp-count" id="fc-mine"></span></span>
+          <span class="fpill gold" id="fp-fav" onclick="toggleFilt('fav')"><svg viewBox="0 0 14 14" fill="currentColor" stroke="none"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6z"/></svg> Favourites <span class="fp-count" id="fc-fav"></span></span>
+          <span class="fpill" id="fp-recent" onclick="toggleFilt('recent')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5.2"/><path d="M7 4v3.2l2.1 1.3"/></svg> Recent <span class="fp-count" id="fc-recent"></span></span>
+          <span class="fpill" id="fp-merged" onclick="toggleFilt('merged')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="7" r="3"/><circle cx="9" cy="7" r="3"/></svg> Merged <span class="fp-count" id="fc-merged"></span></span>
+        </div>
+        <div class="active-bar" id="activeBar"></div>
+        <div class="bulkbar" id="bulkbar">
+          <span id="bulkCount">0 selected</span>
+          <button class="btn btn-primary btn-sm" id="mergeBtn" onclick="mergeSelected()"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="1.6"><circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/></svg> Merge selected</button>
+          <button class="btn btn-secondary btn-sm" onclick="toast('Deleted selected queries.');clearSel()">Delete</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearSel()" style="margin-left:auto">Clear</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead id="libHead"></thead>
+            <tbody id="libBody"></tbody>
+          </table>
+        </div>
+        <div id="libCount" class="hint"></div>
+      </div>
+    </div>
+
+    <!-- ===== EDITOR ===== -->
+    <div id="editor">
+      <div class="crumb"><a href="atlas-dashboard.html">Atlas</a> <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2l3 3-3 3"/></svg> <a href="#" onclick="backToLibrary();return false">Advanced Query</a> <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2l3 3-3 3"/></svg> <span id="edCrumb">Query editor</span></div>
+      <div class="page-head" style="margin-bottom:14px">
+        <div>
+          <div class="page-title" id="edTitle" style="font-size:22px">Query editor</div>
+          <div class="page-sub" id="edSub"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ed-tabs">
+          <div class="ed-tab on" data-tab="criteria" onclick="switchTab('criteria')">Criteria</div>
+          <div class="ed-tab" data-tab="output" onclick="switchTab('output')">Output</div>
+          <div class="ed-tab" data-tab="sort" onclick="switchTab('sort')">Sort</div>
+          <div class="ed-tab" data-tab="options" onclick="switchTab('options')">Options</div>
+          <div class="ed-tab" data-tab="results" onclick="switchTab('results')">Results</div>
+        </div>
+
+        <!-- live estimate + sentence -->
+        <div class="est-bar" id="estBar">
+          <div class="est-num"><b id="estNum">3,847</b><span>records</span></div>
+          <div class="est-div"></div>
+          <div class="est-sentence">
+            <svg class="est-ico" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12l-4.6 5.4V13l-2.8 1.4V8.4z"/></svg>
+            <span id="estSentence"></span>
+          </div>
+          <div class="est-live"><span class="dot"></span> Live count</div>
+        </div>
+
+        <!-- CRITERIA -->
+        <div id="tab-criteria">
+          <div class="scope-bar">
+            <span class="sb-label">Record scope</span>
+            <span class="stog on" id="sc-inactive" onclick="toggleScope('inactive')"><span class="sbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 6.2l2.3 2.3L9.5 3.5"/></svg></span><svg class="sicn" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="5" r="2.6"/><path d="M2.5 12c0-2.2 2-3.8 4.5-3.8"/><path d="M9.5 9l3 3M12.5 9l-3 3"/></svg> Include inactive</span>
+            <span class="stog on" id="sc-deceased" onclick="toggleScope('deceased')"><span class="sbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 6.2l2.3 2.3L9.5 3.5"/></svg></span><svg class="sicn" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12V6a4 4 0 018 0v6M5.5 6.5v.5M8.5 6.5v.5"/></svg> Include deceased</span>
+            <span class="stog on" id="sc-novalid" onclick="toggleScope('novalid')"><span class="sbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 6.2l2.3 2.3L9.5 3.5"/></svg></span><svg class="sicn" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 12s4.5-3.5 4.5-7A4.5 4.5 0 003 5"/><path d="M2 2l10 10"/></svg> No valid address</span>
+          </div>
+          <div class="two-pane">
+            <div class="pane">
+              <div class="pane-head">Available fields <span class="cnt" id="fieldCnt"></span></div>
+              <div class="tree-search"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l2.5 2.5"/></svg><input id="treeSearch" type="text" placeholder="Search fields…" oninput="renderTree()"></div>
+              <div class="tree" id="tree"></div>
+              <div class="legend">
+                <span><i class="kind d">T</i> Direct</span>
+                <span><i class="kind a">Σ</i> Summary</span>
+                <span><i class="kind x">☁</i> Integration</span>
+                <span><i class="kind l">▸</i> Linked record</span>
+              </div>
+            </div>
+            <div class="pane">
+              <div class="pane-head">Conditions <span class="cnt" id="critCnt"></span></div>
+              <div class="crit-body" id="critBody"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OUTPUT -->
+        <div id="tab-output" style="display:none">
+          <div class="two-pane">
+            <div class="pane">
+              <div class="pane-head">Available fields</div>
+              <div class="tree-search"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l2.5 2.5"/></svg><input id="treeSearch2" type="text" placeholder="Search fields to add as columns…" oninput="renderTree2()"></div>
+              <div class="tree" id="tree2"></div>
+            </div>
+            <div class="pane">
+              <div class="pane-head">Output columns <span class="cnt" id="colCnt"></span></div>
+              <div class="col-list" id="colList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-sort" style="display:none"><div class="sort-list" id="sortList"></div></div>
+
+        <div id="tab-options" style="display:none">
+          <div class="opt-wrap">
+
+            <div class="opt-group">
+              <div class="opt-glabel">Freshness</div>
+              <div class="opt-card">
+                <div class="opt-row">
+                  <div class="opt-ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9A6 6 0 103 9"/><path d="M15 4v5h-5"/><path d="M3 14A6 6 0 0015 14"/><path d="M3 18v-4h5"/></svg></div>
+                  <div class="oi"><div class="ot">Query format</div><div class="od" id="optFmtDesc"></div></div>
+                  <div class="oc"><select id="optFormat" class="opt-sel" onchange="updFormatDesc()"><option>Dynamic</option><option>Static</option></select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <div class="opt-glabel">Result handling</div>
+              <div class="opt-card">
+                <div class="opt-row">
+                  <div class="opt-ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"/><path d="M11.5 6.5V4a1.5 1.5 0 00-1.5-1.5H4A1.5 1.5 0 002.5 4v6A1.5 1.5 0 004 11.5h2.5"/></svg></div>
+                  <div class="oi"><div class="ot">Suppress duplicate rows</div><div class="od">Return each record once even when a linked field matches multiple times.</div></div>
+                  <div class="oc"><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="opt-row">
+                  <div class="opt-ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="12.5" cy="12.5" r="2.5"/><path d="M8 7.5l3 3"/><path d="M12.5 4.5h3v3"/></svg></div>
+                  <div class="oi"><div class="ot">Create a selection from results</div><div class="od">Save matching records as a reusable group other queries and mailings can reference.</div></div>
+                  <div class="oc"><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="opt-row">
+                  <div class="opt-ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h13M4.5 9h9M6.5 13h5"/></svg></div>
+                  <div class="oi"><div class="ot">Limit number of records</div><div class="od">Cap the result set — useful for previews and test exports.</div></div>
+                  <div class="oc"><input class="opt-num" placeholder="No limit"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <div class="opt-glabel">Access &amp; privacy</div>
+              <div class="opt-card">
+                <div class="opt-row">
+                  <div class="opt-ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2l5.5 2.3v4c0 3.4-2.3 6.3-5.5 7.4-3.2-1.1-5.5-4-5.5-7.4v-4z"/><path d="M6.6 9l1.6 1.6L11.6 7"/></svg></div>
+                  <div class="oi"><div class="ot">Respect field-level permissions</div><div class="od">Hide any column a user's role is not allowed to see (e.g. financials, SSN).</div></div>
+                  <div class="oc"><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="tab-results" style="display:none">
+          <div class="res-bar">
+            <span class="res-count" id="resCount">0 records</span>
+            <span class="muted">·</span>
+            <span class="muted" id="resCols">0 columns</span>
+            <button class="btn btn-secondary" style="margin-left:auto" onclick="runQuery()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg> Run query</button>
+            <button class="btn btn-secondary" onclick="openSave()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg> Save &amp; use…</button>
+          </div>
+          <div class="res-tbl-wrap"><table class="tbl" id="resTbl"></table></div>
+        </div>
+
+        <div class="ed-foot">
+          <div class="ef-meta"><b id="efCount">3,847</b> matching records · <span id="efCols">0</span> output columns</div>
+          <button class="btn btn-secondary" onclick="switchTab('results')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg> Preview results</button>
+          <button class="btn btn-ghost" onclick="backToLibrary()">Cancel</button>
+          <button class="btn btn-primary" onclick="openSave()"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 7.5l3 3 6-7"/></svg> Save &amp; use…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   FIELD CATALOG — metadata registry
+   ============================================================ */
+var OPS={
+  text:['equals','does not equal','contains','does not contain','begins with','ends with','is blank','is not blank','one of'],
+  num :['equals','does not equal','greater than','greater than or equal to','less than','less than or equal to','between','is blank','is not blank'],
+  cur :['equals','does not equal','greater than','greater than or equal to','less than','less than or equal to','between','is blank','is not blank'],
+  date:['equals','before','after','on or before','on or after','between','in the last','is blank','is not blank'],
+  bool:['is yes','is no'],
+  enum:['one of','not one of','is blank','is not blank'],
+  id  :['equals','does not equal','one of','is blank','is not blank']
+};
+var ENUMS={
+  Gender:['Male','Female','Non-binary','Unknown'],'Marital Status':['Single','Married','Widowed','Divorced','Separated'],
+  Religion:['Catholic','Christian (other)','Jewish','None','Other'],Stage:['Identification','Qualification','Cultivation','Solicitation','Stewardship'],
+  'Gift Type':['Cash','Check','Credit Card','Pledge','Stock','In-kind','Recurring','Matching'],'Pledge Status':['Active','Paid in full','Overdue','Written off','Cancelled'],
+  Status:['Active','Inactive','Lapsed','Deceased'],Frequency:['One-time','Weekly','Monthly','Quarterly','Annually'],'Event Status':['Registered','Attended','No-show','Cancelled','Waitlist'],
+  'Card Type':['Visa','Mastercard','American Express','Discover'],'Payment Method':['Cash','Check','Credit Card','ACH / Bank','Stock','PayPal','Apple Pay'],'Gift Type':['Cash','Check','Credit Card','Pledge','Stock','In-kind','Recurring','Matching'],
+  Channel:['Email','Direct mail','Phone','Text / SMS','Event','Online form','Social'],'Note Type':['General','Call','Meeting','Research','Stewardship','Alert'],'Action Type':['Call','Email','Meeting','Mailing','Task','Visit'],
+  Category:['Cultivation','Solicitation','Stewardship','Admin','Research'],Priority:['Low','Medium','High','Urgent'],'Address Type':['Home','Business','Seasonal','Mailing'],'Phone Type':['Home','Mobile','Business','Fax'],
+  'Email Type':['Personal','Work','Other'],Constituency:['Parishioner','Alumni','Board','Volunteer','Staff','Foundation','Business'],Rating:['A — Principal','B — Major','C — Mid-level','D — Annual','Unrated'],
+  'Relationship Type':['Spouse','Child','Parent','Sibling','Employer','Employee','Friend','Advisor'],Ethnicity:['Prefer not to say','Asian','Black','Hispanic/Latino','White','Other'],'Solicit Code':['Do not mail','Do not call','Do not email','No mass appeals'],
+  'Fund Type':['Unrestricted','Restricted','Endowment','Capital','Designated'],'Tribute Type':['In honor of','In memory of'],'Media Type':['Photo','Document','PDF','Spreadsheet','Other'],'Consent Status':['Opted in','Opted out','No response']
+};
+function enumValues(field){return ENUMS[field]||['(no values configured)'];}
+function F(l,t,k){return {l:l,t:t||'text',k:k||'d',node:'field'};}
+function G(l,ch){return {l:l,node:'group',children:ch};}
+function L(l,ch){return {l:l,node:'group',linked:true,children:ch};}
+function constituentCore(){return [
+  F('Academy ID','id'),F('Added By','text'),F('Address','text','x'),F('Age','num'),F('Alert','text'),F('Anonymous?','bool'),F('Birth Date','date'),F('Birthplace','text'),
+  F('Constituent ID','id'),F('Constituent Is A Fundraiser','bool'),F('Constituent Is An Honor/Memorial','bool'),F('Date Added','date'),F('Date Last Changed','date'),F('Deceased','bool'),F('Deceased Date','date'),
+  F('Ethnicity','enum'),F('First Name','text'),F('Fiscal Year Starts','date'),F('Former Name','text'),F('Fundraiser Inactive?','bool','x'),F('Gender','enum'),F('Import ID','id'),F('Inactive?','bool'),
+  F('Income','cur'),F('Industry','text'),F('Integration ID','id','x'),F('Integration Last Changed By','text','x'),F('Key Indicator','enum'),F('Last Changed By','text'),F('Last Name','text'),F('Marital Status','enum'),
+  F('Match Notes','text'),F('Matching Gift Factor','num'),F('Max Match Annual','cur'),F('Max Match Per Gift','cur'),F('Max Match Total','cur'),F('Min Match Total','cur'),F('Name','text'),F('No Valid Addresses?','bool'),
+  F('No. Employees','num'),F('No. Subsidiaries','num'),F('Org ID','id','x'),F('Organization Matches Gifts?','bool'),F('Organization Name','text'),F('Parent Corporation','text'),F('Preferred Name','text'),F('Receipt Type','enum'),
+  F('Religion','enum'),F('Requests No Email?','bool'),F('Sex','enum'),F('Sort Name','text'),F('Sort Name With Import ID','text','x'),F('Specific Record','text'),F('Spouse System Record ID','id','x'),
+  F('SSN','text'),F('Suffix 1','text'),F('Suffix 2','text'),F('System Record ID','id'),F('Target','text'),F('Title 1','text'),F('Title 2','text'),F('Year Born','num','x')
+];}
+function addressFields(){return [F('Address Line 1','text'),F('Address Line 2','text'),F('City','text'),F('State','text'),F('ZIP / Postal Code','text'),F('County','text'),F('Country','text'),F('Address Type','enum'),F('Primary?','bool'),F('Do Not Mail?','bool'),F('Date From','date'),F('Date To','date'),F('Geocoded?','bool','x')];}
+function phoneFields(){return [F('Number','text'),F('Phone Type','enum'),F('Primary?','bool'),F('Do Not Call?','bool'),F('Is Mobile?','bool')];}
+function giftFields(){return [F('Gift Amount','cur'),F('Gift Date','date'),F('Gift Type','enum'),F('Fund','text'),F('Campaign','text'),F('Appeal','text'),F('Payment Method','enum'),F('Reference','text'),F('Batch Number','id'),F('Receipt Amount','cur'),F('Receipt Number','id'),F('Receipted?','bool'),F('Acknowledged?','bool'),F('Anonymous?','bool'),F('Soft Credit?','bool'),F('GL Post Date','date'),F('Check Number','text'),F('Card Last 4','text','x'),F('Processor Txn ID','id','x')];}
+function pledgeFields(){return [F('Pledge Amount','cur'),F('Balance','cur'),F('Pledge Date','date'),F('Pledge Status','enum'),F('Installment Amount','cur'),F('Frequency','enum'),F('Start Date','date'),F('End Date','date'),F('Next Installment Date','date'),F('Installments Paid','num'),F('Installments Remaining','num'),F('Fund','text'),F('Campaign','text'),F('Down Payment','cur')];}
+function relFields(){return [F('Related Name','text'),F('Relationship Type','enum'),F('Reciprocal Type','enum'),F('Is Spouse?','bool'),F('Is Primary Business?','bool'),F('Is Emergency Contact?','bool'),F('Date From','date'),F('Related Constituent ID','id')];}
+var CATALOG={
+  Constituent:{label:'Constituent',note:'People and organizations.',root:[
+    G('Constituent Information',constituentCore()),
+    L('Spouse',[G('Spouse Information',constituentCore()),L('Aliases',[F('Alias','text'),F('Alias Type','enum')]),L('Addresses',addressFields())]),
+    L('Aliases',[F('Alias','text'),F('Alias Type','enum'),F('Date Added','date')]),
+    L('Credit Cards',[F('Card Type','enum','x'),F('Last 4','text','x'),F('Expires','date','x'),F('On File?','bool','x')]),
+    L('Constituency',[F('Constituency','enum'),F('Primary?','bool'),F('Date From','date'),F('Date To','date')]),
+    L('Constituent Contact Consents',[F('Channel','enum'),F('Consent Status','enum'),F('Consent Date','date'),F('Source','text')]),
+    L('Solicit Codes',[F('Solicit Code','enum'),F('Date Added','date')]),
+    L('Primary Business Information',[F('Business Name','text','x'),F('Job Title','text','x'),F('Industry','text','x'),F('Business Phone','text','x')]),
+    L('Primary Constituency Information',[F('Constituency','enum'),F('Member Since','date')]),
+    L('Addresses',addressFields()),L('Phones',phoneFields()),
+    L('Email Addresses',[F('Email','text'),F('Email Type','enum'),F('Primary?','bool'),F('Do Not Email?','bool'),F('Bounced?','bool','x')]),
+    L('Addressees And Salutations',[F('Addressee','text'),F('Salutation','text'),F('Type','enum')]),
+    L('Relationships',relFields()),
+    L('Assigned Appeals',[F('Appeal','text'),F('Date Assigned','date'),F('Response','enum'),F('Ask Amount','cur')]),
+    L('Notes',[F('Note Type','enum'),F('Title','text'),F('Note Text','text'),F('Date','date'),F('Author','text')]),
+    L('Gifts',giftFields()),
+    G('First Gift',[F('First Gift Amount','cur','a'),F('First Gift Date','date','a'),F('First Gift Fund','text','a'),F('First Gift Campaign','text','a')]),
+    G('Last Gift',[F('Last Gift Amount','cur','a'),F('Last Gift Date','date','a'),F('Last Gift Fund','text','a')]),
+    G('Largest Gift',[F('Largest Gift Amount','cur','a'),F('Largest Gift Date','date','a'),F('Largest Gift Fund','text','a')]),
+    L('Pledges',pledgeFields()),
+    L('Actions',[F('Action Type','enum'),F('Category','enum'),F('Status','enum'),F('Date','date'),F('Assigned To','text'),F('Outcome','text')]),
+    G('First Action',[F('First Action Date','date','a'),F('First Action Type','enum','a')]),
+    G('Last Action',[F('Last Action Date','date','a'),F('Last Action Type','enum','a')]),
+    L('Media',[F('File Name','text'),F('Media Type','enum'),F('Date Added','date')]),
+    L('Custom Fields',[F('Field Name','text'),F('Value','text'),F('Date','date')]),
+    L('Tributes',[F('Tribute Type','enum'),F('Tribute Name','text'),F('Notify Name','text')]),
+    L('Prospect',[F('Rating','enum'),F('Capacity','cur','x'),F('Propensity Score','num','x'),F('Prospect Manager','text'),F('Stage','enum')]),
+    L('Event Participations',[F('Event Name','text'),F('Registration Status','enum'),F('Attended?','bool'),F('Guests','num'),F('Amount Paid','cur')]),
+    G('Summary Information',[F('Total Giving','cur','a'),F('Total Giving This Year','cur','a'),F('Gift Count','num','a'),F('Lifetime Soft Credits','cur','a'),F('Years Giving','num','a'),F('Consecutive Years','num','a'),F('Average Gift','cur','a'),F('Largest Year Total','cur','a'),F('LYBUNT?','bool','a'),F('SYBUNT?','bool','a')])
+  ]},
+  Gift:{label:'Gift',note:'Individual gifts and payments.',root:[
+    G('Gift Information',giftFields()),L('Constituent',[G('Constituent Information',constituentCore())]),
+    L('Fund',[F('Fund Name','text'),F('Fund Code','id'),F('Fund Type','enum'),F('GL Account','text')]),
+    L('Campaign',[F('Campaign Name','text'),F('Campaign Code','id'),F('Goal','cur'),F('Start Date','date'),F('End Date','date')]),
+    L('Appeal',[F('Appeal Name','text'),F('Appeal Code','id'),F('Channel','enum')]),
+    L('Soft Credits',[F('Soft Credit Name','text'),F('Soft Credit Amount','cur'),F('Soft Credit Type','enum')]),
+    L('Matching Gift',[F('Matching Org','text'),F('Match Amount','cur'),F('Match Status','enum')])
+  ]},
+  Pledge:{label:'Pledge',note:'Pledges and installment schedules.',root:[
+    G('Pledge Information',pledgeFields()),L('Constituent',[G('Constituent Information',constituentCore())]),
+    L('Installments',[F('Installment Date','date'),F('Installment Amount','cur'),F('Paid?','bool'),F('Paid Date','date'),F('Paid Amount','cur')]),
+    L('Fund',[F('Fund Name','text'),F('Fund Code','id')]),L('Campaign',[F('Campaign Name','text')])
+  ]},
+  Campaign:{label:'Campaign',note:'Campaigns, goals and progress.',root:[
+    G('Campaign Information',[F('Campaign Name','text'),F('Campaign Code','id'),F('Goal','cur'),F('Raised','cur','a'),F('% to Goal','num','a'),F('Start Date','date'),F('End Date','date'),F('Status','enum'),F('Category','enum')]),
+    L('Funds',[F('Fund Name','text'),F('Fund Goal','cur'),F('Fund Raised','cur','a')]),L('Appeals',[F('Appeal Name','text'),F('Channel','enum'),F('Responses','num','a')]),L('Gifts',giftFields())
+  ]},
+  Fund:{label:'Fund',note:'Funds and GL designations.',root:[
+    G('Fund Information',[F('Fund Name','text'),F('Fund Code','id'),F('Fund Type','enum'),F('GL Account','text'),F('Restricted?','bool'),F('Active?','bool'),F('Total Raised','cur','a'),F('Gift Count','num','a')]),L('Gifts',giftFields())
+  ]},
+  Appeal:{label:'Appeal',note:'Appeals and channels.',root:[
+    G('Appeal Information',[F('Appeal Name','text'),F('Appeal Code','id'),F('Channel','enum'),F('Start Date','date'),F('Cost','cur'),F('Responses','num','a'),F('Revenue','cur','a'),F('ROI','num','a')]),L('Assigned Constituents',[G('Constituent Information',constituentCore())])
+  ]},
+  Event:{label:'Event',note:'Events and registrations.',root:[
+    G('Event Information',[F('Event Name','text'),F('Event Code','id'),F('Event Date','date'),F('Location','text'),F('Capacity','num'),F('Registered','num','a'),F('Attended','num','a'),F('Revenue','cur','a'),F('Status','enum')]),
+    L('Participants',[F('Registration Status','enum'),F('Attended?','bool'),F('Guests','num'),F('Amount Paid','cur'),G('Constituent Information',constituentCore())])
+  ]},
+  Communication:{label:'Communication',note:'Emails, letters and outreach.',root:[
+    G('Communication Information',[F('Subject','text'),F('Channel','enum'),F('Sent Date','date'),F('Status','enum'),F('Sent Count','num','a'),F('Open Rate','num','a','x'),F('Click Rate','num','a','x'),F('Bounce Count','num','a','x')]),
+    L('Recipients',[F('Delivery Status','enum','x'),F('Opened?','bool','x'),F('Clicked?','bool','x'),G('Constituent Information',constituentCore())])
+  ]},
+  Action:{label:'Action / Task',note:'Actions, tasks and reminders.',root:[
+    G('Action Information',[F('Action Type','enum'),F('Category','enum'),F('Status','enum'),F('Priority','enum'),F('Date','date'),F('Due Date','date'),F('Completed Date','date'),F('Assigned To','text'),F('Outcome','text'),F('Notes','text')]),L('Constituent',[G('Constituent Information',constituentCore())])
+  ]},
+  Relationship:{label:'Relationship',note:'Links between constituents.',root:[
+    G('Relationship Information',relFields()),L('Constituent',[G('Constituent Information',constituentCore())]),L('Related Constituent',[G('Constituent Information',constituentCore())])
+  ]}
+};
+function countFields(nodes,depth){depth=depth||0;var n=0;(nodes||[]).forEach(function(nd){if(nd.node==='field')n++;else if(nd.children&&depth<4)n+=countFields(nd.children,depth+1);});return n;}
+
+/* per-entity icon, soft colour, group and live record count (for the New Query picker) */
+var ENTITY_META={
+  Constituent:{group:'Donors & giving',color:'blue',count:'3,847',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="5" r="2.6"/><path d="M3 13c0-2.5 2.2-4.2 5-4.2s5 1.7 5 4.2"/></svg>'},
+  Gift:{group:'Donors & giving',color:'green',count:'12,480',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="6" width="11" height="7.5" rx="1"/><path d="M2 6h12M8 6v7.5M8 6S6.4 2.6 4.8 3.4 6 6 8 6zM8 6s1.6-3.4 3.2-2.6S10 6 8 6z"/></svg>'},
+  Pledge:{group:'Donors & giving',color:'teal',count:'642',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.2h11M5.5 2v2M10.5 2v2M8 8.3v2l1.3.8"/></svg>'},
+  Campaign:{group:'Fundraising structure',color:'purple',count:'36',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6.5L11 3v10l-8-3.5zM3 6.5H2.2A1.2 1.2 0 001 7.7v.6A1.2 1.2 0 002.2 9.6H3M5 10v2.4a1 1 0 002 0V11"/></svg>'},
+  Fund:{group:'Fundraising structure',color:'amber',count:'54',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v4c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8v4c0 1.1 2.2 2 5 2s5-.9 5-2V8"/></svg>'},
+  Appeal:{group:'Fundraising structure',color:'rose',count:'88',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.4"/></svg>'},
+  Event:{group:'Engagement',color:'blue',count:'24',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2M10.5 2v2"/></svg>'},
+  Communication:{group:'Engagement',color:'purple',count:'1,204',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 8.5l5.5-4"/></svg>'},
+  Action:{group:'Engagement',color:'green',count:'318',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 8l1.8 1.8L11 6"/></svg>'},
+  Relationship:{group:'Engagement',color:'teal',count:'2,156',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="4.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/><path d="M6 6l4 4"/></svg>'}
+};
+var ENTITY_GROUPS=['Donors & giving','Fundraising structure','Engagement'];
+
+/* per-entity icon, soft colour, group and live record count (for the New Query picker) */
+var ENTITY_META={
+  Constituent:{group:'Donors & giving',color:'blue',count:'3,847',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="5" r="2.6"/><path d="M3 13c0-2.5 2.2-4.2 5-4.2s5 1.7 5 4.2"/></svg>'},
+  Gift:{group:'Donors & giving',color:'green',count:'12,480',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="6" width="11" height="7.5" rx="1"/><path d="M2 6h12M8 6v7.5M8 6S6.4 2.6 4.8 3.4 6 6 8 6zM8 6s1.6-3.4 3.2-2.6S10 6 8 6z"/></svg>'},
+  Pledge:{group:'Donors & giving',color:'teal',count:'642',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.2h11M5.5 2v2M10.5 2v2M8 8.3v2l1.3.8"/></svg>'},
+  Campaign:{group:'Fundraising structure',color:'purple',count:'36',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6.5L11 3v10l-8-3.5zM3 6.5H2.2A1.2 1.2 0 001 7.7v.6A1.2 1.2 0 002.2 9.6H3M5 10v2.4a1 1 0 002 0V11"/></svg>'},
+  Fund:{group:'Fundraising structure',color:'amber',count:'54',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v4c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8v4c0 1.1 2.2 2 5 2s5-.9 5-2V8"/></svg>'},
+  Appeal:{group:'Fundraising structure',color:'rose',count:'88',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.4"/></svg>'},
+  Event:{group:'Engagement',color:'blue',count:'24',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2M10.5 2v2"/></svg>'},
+  Communication:{group:'Engagement',color:'purple',count:'1,204',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 8.5l5.5-4"/></svg>'},
+  Action:{group:'Engagement',color:'green',count:'318',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 8l1.8 1.8L11 6"/></svg>'},
+  Relationship:{group:'Engagement',color:'teal',count:'2,156',icon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="4.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/><path d="M6 6l4 4"/></svg>'}
+};
+var ENTITY_GROUPS=['Donors & giving','Fundraising structure','Engagement'];
+
+/* ============================================================
+   TEMPLATES (starting points)
+   ============================================================ */
+var TEMPLATES=[
+  {name:'LYBUNT donors',entity:'Constituent',desc:'Gave last fiscal year, nothing yet this year.',icon:'↩',build:function(q){
+    q.criteria={kind:'group',id:gid(),match:'ALL',items:[
+      cond('LYBUNT?','bool','Constituent › Summary Information','is yes'),
+      cond('Total Giving','cur','Constituent › Summary Information','greater than','250')
+    ]};
+    q.columns=[col('Name','text','Constituent'),col('Last Gift Amount','cur','Constituent › Last Gift'),col('Last Gift Date','date','Constituent › Last Gift'),col('Total Giving','cur','Constituent › Summary Information')];
+  }},
+  {name:'Major gift prospects',entity:'Constituent',desc:'High capacity, no recent gift — ripe for cultivation.',icon:'◎',build:function(q){
+    q.criteria={kind:'group',id:gid(),match:'ALL',items:[
+      cond('Capacity','cur','Constituent › Prospect','greater than or equal to','10000'),
+      {kind:'group',id:gid(),match:'ANY',items:[ cond('Last Gift Date','date','Constituent › Last Gift','before','01/06/2025'), cond('Gift Count','num','Constituent › Summary Information','equals','0') ]}
+    ]};
+    q.columns=[col('Name','text','Constituent'),col('Capacity','cur','Constituent › Prospect'),col('Last Gift Date','date','Constituent › Last Gift'),col('Prospect Manager','text','Constituent › Prospect')];
+  }},
+  {name:'Recurring — card expiring',entity:'Constituent',desc:'Active recurring gift with a card expiring soon.',icon:'⟳',build:function(q){
+    q.criteria={kind:'group',id:gid(),match:'ALL',items:[ cond('On File?','bool','Constituent › Credit Cards','is yes'), cond('Expires','date','Constituent › Credit Cards','in the last','60 days') ]};
+    q.columns=[col('Name','text','Constituent'),col('Expires','date','Constituent › Credit Cards'),col('Email','text','Constituent › Email Addresses')];
+  }},
+  {name:'Blank query',entity:'Constituent',desc:'Start from scratch with a constituent query.',icon:'+',build:function(q){}}
+];
+
+/* ============================================================
+   LIBRARY DATA
+   ============================================================ */
+var USERS=['Sarah Reynolds','ggarcia@adv-fdn.org','Michael Torres','deb','Pallavi Ahuja','automation@atlas'];
+var CATS=['General','ATLAS','Address Updates Needed','Annual Appeal','Major Gifts','Clean Up','Events','Stewardship'];
+var SAVED=[
+  {name:'"Ask" Query',type:'Constituent',layout:'Multi-row',desc:'Core ask list',format:'Dynamic',created:'22/02/2024',lastRun:'Today',by:'deb',records:224988,cat:'General',fav:true,recent:false,merged:false},
+  {name:'01. Primary Addressees — mail',type:'Constituent',layout:'Multi-row',desc:'Primary addressees with a valid mailing address',format:'Dynamic',created:'25/02/2026',lastRun:'2 days ago',by:'ggarcia@adv-fdn.org',records:198,cat:'Address Updates Needed',fav:false,recent:true,merged:false},
+  {name:'03. Spouse Relationships',type:'Relationship',layout:'Multi-row',desc:'Spouse relationships missing reciprocal',format:'Dynamic',created:'25/02/2026',lastRun:'5 days ago',by:'ggarcia@adv-fdn.org',records:1,cat:'Clean Up',fav:false,recent:true,merged:false},
+  {name:'LYBUNT — last year but not this',type:'Constituent',layout:'Multi-row',desc:'Gave last fiscal year, nothing this year',format:'Dynamic',created:'03/12/2026',lastRun:'Yesterday',by:'Sarah Reynolds',records:412,cat:'Annual Appeal',fav:true,recent:true,merged:false},
+  {name:'Major gift prospects — $10k capacity',type:'Constituent',layout:'Multi-row',desc:'Capacity ≥ $10k, no gift in 18 months',format:'Dynamic',created:'08/12/2026',lastRun:'Today',by:'Sarah Reynolds',records:63,cat:'Major Gifts',fav:true,recent:true,merged:false},
+  {name:'Recurring donors — card expiring',type:'Constituent',layout:'Multi-row',desc:'Active recurring gift, card expires < 60 days',format:'Dynamic',created:'10/12/2026',lastRun:'Today',by:'Michael Torres',records:47,cat:'Stewardship',fav:false,recent:true,merged:false},
+  {name:'Gala 2026 — attended, no follow-up',type:'Event',layout:'Multi-row',desc:'Attended gala, no action logged since',format:'Static',created:'01/11/2026',lastRun:'3 weeks ago',by:'Michael Torres',records:184,cat:'Events',fav:false,recent:false,merged:false},
+  {name:'Lapsed major donors (merge)',type:'Constituent',layout:'Multi-row',desc:'Major donors ∩ lapsed 24 months',format:'Dynamic',created:'12/12/2026',lastRun:'Yesterday',by:'Sarah Reynolds',records:29,cat:'Major Gifts',fav:false,recent:true,merged:true},
+  {name:'ADA 2026-2027 — pledged not paid',type:'Pledge',layout:'Multi-row',desc:'Open pledge balance for ADA 2026-2027',format:'Dynamic',created:'15/12/2026',lastRun:'Today',by:'ggarcia@adv-fdn.org',records:306,cat:'ATLAS',fav:false,recent:true,merged:false}
+];
+// enrich saved rows with the extra fields the fuller column set needs
+SAVED.forEach(function(r,i){ r.lastChanged=r.lastChanged||r.created; r.changedBy=r.changedBy||r.by; r.systemId=r.systemId||(100000+i*137+i); r.qid=r.qid||('sq'+i); });
+var _qidSeq=SAVED.length;
+function newQid(){return 'sq'+(_qidSeq++);}
+/* resolve a merge ref (stable qid string, or legacy numeric index) to a SAVED entry */
+function savedByRef(ref){ if(ref==null)return null; var byId=SAVED.find(function(r){return r.qid===ref;}); if(byId)return byId; return (typeof ref==='number')?SAVED[ref]:null; }
+// give each saved query a real, dataset-mapped criteria so it resolves to an actual donor set
+(function(){
+  function _g(items){return {kind:'group',id:gid(),match:'ALL',items:items||[]};}
+  var m={
+    '"Ask" Query':_g([]),
+    '01. Primary Addressees — mail':_g([cond('Email','text','Constituent › Email Addresses','is not blank')]),
+    '03. Spouse Relationships':_g([cond('Marital Status','enum','Constituent › Constituent Information','one of','Married')]),
+    'LYBUNT — last year but not this':_g([cond('LYBUNT?','bool','Constituent › Summary Information','is yes')]),
+    'Major gift prospects — $10k capacity':_g([cond('Capacity','cur','Constituent › Prospect','greater than or equal to','10000')]),
+    'Recurring donors — card expiring':_g([cond('Gift Count','num','Constituent › Summary Information','greater than or equal to','10')]),
+    'Gala 2026 — attended, no follow-up':_g([cond('Total Giving','cur','Constituent › Summary Information','greater than','100')]),
+    'ADA 2026-2027 — pledged not paid':_g([cond('Gift Count','num','Constituent › Summary Information','greater than or equal to','1')])
+  };
+  SAVED.forEach(function(r){ if(m[r.name]) r.crit=m[r.name]; });
+  // the "(merge)" demo row → a genuine merge of two other saved queries
+  var majorI=SAVED.findIndex(function(r){return /^Major gift prospects/.test(r.name);});
+  var lybuntI=SAVED.findIndex(function(r){return /^LYBUNT/.test(r.name);});
+  var mg=SAVED.find(function(r){return /Lapsed major donors/.test(r.name);});
+  if(mg&&majorI>=0&&lybuntI>=0){ mg.merge={a:SAVED[majorI].qid,b:SAVED[lybuntI].qid,op:'AND'}; }
+})();
+var libSort={key:'name',dir:1};
+var SEL={};
+/* ---- column registry for the library list ---- */
+function trunc(s){s=String(s||'—');return s;}
+var COLS=[
+  {k:'type',label:'Type',def:true,render:function(r){return r.type;}},
+  {k:'cat',label:'Category',def:false,render:function(r){return '<span class="tag">'+esc(r.cat)+'</span>';}},
+  {k:'desc',label:'Description',def:true,cls:'muted',ell:true,render:function(r){return esc(r.desc||'—');}},
+  {k:'layout',label:'Layout',def:false,cls:'muted',render:function(r){return r.layout;}},
+  {k:'format',label:'Format',def:true,render:function(r){return '<span class="tag '+(r.format==='Dynamic'?'fmt-dyn':'fmt-sta')+'">'+r.format+'</span>';}},
+  {k:'created',label:'Created',def:false,cls:'muted',render:function(r){return r.created;}},
+  {k:'by',label:'Created by',def:true,cls:'muted',render:function(r){return esc(r.by);}},
+  {k:'lastRun',label:'Last run',def:true,cls:'muted',render:function(r){return r.lastRun;}},
+  {k:'lastChanged',label:'Last changed',def:false,cls:'muted',render:function(r){return r.lastChanged;}},
+  {k:'changedBy',label:'Last changed by',def:false,cls:'muted',render:function(r){return esc(r.changedBy);}},
+  {k:'records',label:'Records',def:true,align:'right',cls:'recs',render:function(r){return r.records.toLocaleString()+'<span class="muted" style="font-weight:400"> ~</span>';}},
+  {k:'systemId',label:'System record ID',def:false,cls:'muted',render:function(r){return r.systemId;}},
+  {k:'fav',label:'Favourite?',def:false,render:function(r){return r.fav?'<span style="color:#F59E0B;font-weight:700">Yes</span>':'<span class="muted">—</span>';}}
+];
+var COLVIS={}; COLS.forEach(function(c){COLVIS[c.k]=c.def;});
+var COLNUM={records:1,systemId:1};
+/* ---- column registry for the library list ---- */
+function trunc(s){s=String(s||'—');return s;}
+var COLS=[
+  {k:'type',label:'Type',def:true,render:function(r){return r.type;}},
+  {k:'cat',label:'Category',def:false,render:function(r){return '<span class="tag">'+esc(r.cat)+'</span>';}},
+  {k:'desc',label:'Description',def:true,cls:'muted',ell:true,render:function(r){return esc(r.desc||'—');}},
+  {k:'layout',label:'Layout',def:false,cls:'muted',render:function(r){return r.layout;}},
+  {k:'format',label:'Format',def:true,render:function(r){return '<span class="tag '+(r.format==='Dynamic'?'fmt-dyn':'fmt-sta')+'">'+r.format+'</span>';}},
+  {k:'created',label:'Created',def:false,cls:'muted',render:function(r){return r.created;}},
+  {k:'by',label:'Created by',def:true,cls:'muted',render:function(r){return esc(r.by);}},
+  {k:'lastRun',label:'Last run',def:true,cls:'muted',render:function(r){return r.lastRun;}},
+  {k:'lastChanged',label:'Last changed',def:false,cls:'muted',render:function(r){return r.lastChanged;}},
+  {k:'changedBy',label:'Last changed by',def:false,cls:'muted',render:function(r){return esc(r.changedBy);}},
+  {k:'records',label:'Records',def:true,align:'right',cls:'recs',render:function(r){return r.records.toLocaleString()+'<span class="muted" style="font-weight:400"> ~</span>';}},
+  {k:'systemId',label:'System record ID',def:false,cls:'muted',render:function(r){return r.systemId;}},
+  {k:'fav',label:'Favourite?',def:false,render:function(r){return r.fav?'<span style="color:#F59E0B;font-weight:700">Yes</span>':'<span class="muted">—</span>';}}
+];
+var COLVIS={}; COLS.forEach(function(c){COLVIS[c.k]=c.def;});
+var COLNUM={records:1,systemId:1};
+var LIBFILT={mine:false,fav:false,recent:false,merged:false};
+var SCOPE={inactive:true,deceased:true,novalid:true};
+function toggleFilt(k){LIBFILT[k]=!LIBFILT[k];renderLibrary();}
+function toggleScope(k){SCOPE[k]=!SCOPE[k];var e=el('sc-'+k);if(e)e.classList.toggle('on',SCOPE[k]);updEstimate();}
+
+function el(id){return document.getElementById(id);}
+function opt(v){var o=document.createElement('option');o.textContent=v;return o;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function initFilters(){
+  var cat=el('fCat');cat.appendChild(opt('All categories'));CATS.forEach(function(c){cat.appendChild(opt(c));});
+  var ty=el('fType');ty.appendChild(opt('All types'));Object.keys(CATALOG).forEach(function(k){ty.appendChild(opt(CATALOG[k].label));});
+  var by=el('fBy');by.appendChild(opt('All users'));USERS.forEach(function(u){by.appendChild(opt(u));});
+}
+function sortLib(k){if(libSort.key===k)libSort.dir*=-1;else{libSort.key=k;libSort.dir=1;}renderLibrary();}
+function renderLibrary(){
+  var q=(el('libFind').value||'').toLowerCase();
+  var cat=el('fCat').value,ty=el('fType').value,lay=el('fLayout').value,fmt=el('fFormat').value,by=el('fBy').value;
+  var mine=LIBFILT.mine,fav=LIBFILT.fav,rec=LIBFILT.recent,mer=LIBFILT.merged;
+  // reflect active state + counts on the pills
+  [['mine',function(r){return r.by==='Sarah Reynolds';}],['fav',function(r){return r.fav;}],['recent',function(r){return r.recent;}],['merged',function(r){return r.merged;}]].forEach(function(p){
+    var pill=el('fp-'+p[0]); if(pill) pill.classList.toggle('on',LIBFILT[p[0]]);
+    var c=el('fc-'+p[0]); if(c) c.textContent=SAVED.filter(p[1]).length;
+  });
+  var rows=SAVED.filter(function(r){
+    if(q&&r.name.toLowerCase().indexOf(q)<0&&(r.desc||'').toLowerCase().indexOf(q)<0)return false;
+    if(cat!=='All categories'&&r.cat!==cat)return false;
+    if(ty!=='All types'&&r.type!==ty)return false;
+    if(lay!=='All layouts'&&r.layout!==lay)return false;
+    if(fmt!=='All formats'&&r.format!==fmt)return false;
+    if(by!=='All users'&&r.by!==by)return false;
+    if(mine&&r.by!=='Sarah Reynolds')return false;
+    if(fav&&!r.fav)return false; if(rec&&!r.recent)return false; if(mer&&!r.merged)return false;
+    return true;
+  });
+  var k=libSort.key,d=libSort.dir;
+  rows.sort(function(a,b){ if(k==='fav')return ((a.fav?1:0)-(b.fav?1:0))*d; if(COLNUM[k])return ((a[k]||0)-(b[k]||0))*d; var va=a[k]||'',vb=b[k]||'';return String(va).localeCompare(String(vb))*d;});
+  // dynamic header from visible columns
+  var visCols=COLS.filter(function(c){return COLVIS[c.k];});
+  var caret=function(key){return libSort.key===key?('<span style="color:var(--blue)"> '+(libSort.dir>0?'▲':'▼')+'</span>'):'';};
+  el('libHead').innerHTML='<tr><th style="width:30px"></th><th style="width:24px"></th><th onclick="sortLib(\'name\')">Name'+caret('name')+'</th>'
+    + visCols.map(function(c){return '<th onclick="sortLib(\''+c.k+'\')"'+(c.align==='right'?' style="text-align:right"':'')+'>'+esc(c.label)+caret(c.k)+'</th>';}).join('')
+    + '<th style="width:30px"></th></tr>';
+  var body=el('libBody');
+  if(!rows.length){
+    body.innerHTML='<tr><td colspan="10"><div class="empty-state"><h4>No saved queries match these filters</h4><p>Clear the filters, or start a brand-new query from a template below.</p>'
+      +'<div class="tpl-grid" style="max-width:720px;margin:0 auto">'+TEMPLATES.map(function(t,i){return tplCardHTML(t,i);}).join('')+'</div></div></td></tr>';
+    el('libCount').textContent='Showing 0 of '+SAVED.length+' queries'; return;
+  }
+  body.innerHTML=rows.map(function(r){
+    var i=SAVED.indexOf(r);
+    return '<tr>'
+      +'<td><span class="star '+(r.fav?'on':'')+'" onclick="toggleFav('+i+')" title="Favourite">★</span></td>'
+      +'<td><input type="checkbox" class="chk-sel" '+(SEL[i]?'checked':'')+' onchange="toggleSel('+i+',this.checked)" style="accent-color:var(--blue);cursor:pointer"></td>'
+      +'<td><span class="qname" onclick="openExisting('+i+')"><svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'+(r.merged?'<circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/>':'<ellipse cx="7" cy="3.5" rx="5" ry="2"/><path d="M2 3.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7"/>')+'</svg>'+esc(r.name)+'</span></td>'
+      + visCols.map(function(c){ return '<td class="'+(c.cls||'')+'"'+(c.align==='right'?' style="text-align:right"':(c.ell?' style="max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"':''))+'>'+c.render(r)+'</td>'; }).join('')
+      +'<td><span class="rowmenu" onclick="rowMenu('+i+',event)">···</span></td>'
+      +'</tr>';
+  }).join('');
+  el('libCount').textContent='Showing '+rows.length+' of '+SAVED.length+' queries';
+  renderActiveBar(rows.length);
+}
+/* ---- active-filter chips + result count ---- */
+function renderActiveBar(shown){
+  var sw=el('libSearchWrap'); var q=el('libFind').value;
+  if(sw) sw.classList.toggle('has-text', !!q);
+  var chips=[]; var mk=function(k,label,clearFn){ return '<span class="achip">'+(k?'<span class="ac-k">'+esc(k)+'</span> ':'')+esc(label)+'<button title="Remove" onclick="'+clearFn+'">\u2715</button></span>'; };
+  if(q) chips.push(mk('Search','\u201c'+q+'\u201d','clearSearch()'));
+  [['fCat','All categories','Category'],['fType','All types','Type'],['fLayout','All layouts','Layout'],['fFormat','All formats','Format'],['fBy','All users','Owner']].forEach(function(s){ var v=el(s[0]).value; if(v!==s[1]) chips.push(mk(s[2],v,"clearFilterSel('"+s[0]+"','"+s[1]+"')")); });
+  [['mine','Mine'],['fav','Favourites'],['recent','Recent'],['merged','Merged']].forEach(function(p){ if(LIBFILT[p[0]]) chips.push(mk('',p[1],"toggleFilt('"+p[0]+"')")); });
+  var bar=el('activeBar'); if(!bar) return;
+  var countHTML = chips.length ? '<span class="ab-count"><b>'+shown+'</b> of '+SAVED.length+' queries</span><span class="ab-sep"></span>'
+                                : '<span class="ab-count"><b>'+SAVED.length+'</b> saved queries</span>';
+  bar.innerHTML = countHTML + chips.join('') + (chips.length?'<span class="ab-clear" onclick="clearAllFilters()">Clear all</span>':'');
+}
+function clearSearch(){ el('libFind').value=''; renderLibrary(); }
+function clearFilterSel(id,def){ el(id).value=def; renderLibrary(); }
+function clearAllFilters(){ el('libFind').value=''; ['fCat','fType','fLayout','fFormat','fBy'].forEach(function(id){ el(id).selectedIndex=0; }); LIBFILT={mine:false,fav:false,recent:false,merged:false}; renderLibrary(); }
+/* ---- Columns picker: search, select/clear all, show-only-selected ---- */
+var _colDraft={},_colSearch='',_colOnly=false;
+function openColumns(){
+  _colDraft=Object.assign({},COLVIS); _colSearch=''; _colOnly=false;
+  modalShell('Choose columns to show in the list',
+    '<div class="tree-search" style="border:1px solid var(--border);border-radius:9px;margin-bottom:12px"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l2.5 2.5"/></svg><input id="colSearchInp" placeholder="Search columns…" oninput="colFilter(this.value)"></div>'
+    +'<div style="display:flex;align-items:center;gap:16px;margin-bottom:9px;font-size:12.5px">'
+      +'<span style="color:var(--blue);font-weight:600;cursor:pointer" onclick="colAll(true)">Select all</span>'
+      +'<span style="color:var(--blue);font-weight:600;cursor:pointer" onclick="colAll(false)">Clear all</span>'
+      +'<label class="chk" style="margin-left:auto"><input type="checkbox" id="colOnlyChk" onchange="colOnly(this.checked)"> Show only selected</label>'
+    +'</div>'
+    +'<div class="enum-box" id="colPickList" style="max-height:330px"></div>'
+    +'<div class="enum-hint"><b>Name</b> is always shown and can’t be hidden.</div>',
+    '<button class="btn btn-primary" onclick="applyColumns()">Apply changes</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>');
+  renderColList();
+}
+function renderColList(){
+  var list=el('colPickList'); if(!list)return; var q=_colSearch.toLowerCase();
+  var items=COLS.filter(function(c){ if(q && c.label.toLowerCase().indexOf(q)<0) return false; if(_colOnly && !_colDraft[c.k]) return false; return true; });
+  var n=COLS.filter(function(c){return _colDraft[c.k];}).length;
+  list.innerHTML = (items.length? items.map(function(c){ return '<label'+(_colDraft[c.k]?' style="background:var(--blue-pale)"':'')+'><input type="checkbox" '+(_colDraft[c.k]?'checked':'')+' onchange="colToggle(\''+c.k+'\',this.checked)"><span>'+esc(c.label)+'</span></label>'; }).join('') : '<div class="enum-hint" style="padding:16px;text-align:center">No columns match “'+esc(_colSearch)+'”.</div>');
+  var head=window.__modal&&window.__modal[1].querySelector('.modal-head h3'); if(head) head.textContent='Choose columns to show in the list — '+n+' selected';
+}
+function colFilter(v){ _colSearch=v; renderColList(); }
+function colToggle(k,on){ _colDraft[k]=on; renderColList(); }
+function colAll(on){ COLS.forEach(function(c){_colDraft[c.k]=on;}); renderColList(); }
+function colOnly(on){ _colOnly=on; renderColList(); }
+function applyColumns(){ COLVIS=Object.assign({},_colDraft); closeModal(); renderLibrary(); toast('✓ List columns updated'); }
+/* ---- Edit categories (add / rename / reorder / delete) ---- */
+var _catDraft=[];
+function openCategories(){ _catDraft=CATS.slice(); modalShell('Edit categories','<div id="catWrap"></div>','<button class="btn btn-primary" onclick="saveCategories()">Save changes</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>'); refreshCat(); }
+function refreshCat(){
+  var w=window.__modal&&window.__modal[1]; if(!w)return; var wrap=w.querySelector('#catWrap');
+  wrap.innerHTML='<div class="help" style="margin-bottom:10px">Rename, reorder, add or remove categories. <b>General</b> is the default and can’t be removed. Deleting a category moves its queries to General.</div>'
+    +_catDraft.map(function(c,i){ var gen=(c==='General');
+      return '<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">'
+        +'<span class="snum" style="background:var(--surface);color:var(--text-3)">'+(i+1)+'</span>'
+        +'<input class="q-select" style="flex:1;background-image:none;padding-right:12px" value="'+esc(c)+'" '+(gen?'readonly style="flex:1;background:#F8FAFC;background-image:none;padding-right:12px"':'')+' oninput="_catDraft['+i+']=this.value">'
+        +(gen?'<span class="tag" style="flex-shrink:0">Default</span>'
+             :'<button class="ic-btn" title="Up" onclick="catMove('+i+',-1)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 11V3M3.5 6.5L7 3l3.5 3.5"/></svg></button>'
+             +'<button class="ic-btn" title="Down" onclick="catMove('+i+',1)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3v8M3.5 7.5L7 11l3.5-3.5"/></svg></button>'
+             +'<button class="ic-btn" title="Delete" onclick="catDel('+i+')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>')
+        +'</div>';
+    }).join('')
+    +'<button class="btn btn-secondary" style="margin-top:4px" onclick="catAdd()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg> Add category</button>';
+}
+function catMove(i,d){ var j=i+d; if(j<1||j>=_catDraft.length) return; var t=_catDraft[i];_catDraft[i]=_catDraft[j];_catDraft[j]=t; refreshCat(); }
+function catDel(i){ _catDraft.splice(i,1); refreshCat(); }
+function catAdd(){ _catDraft.push('New category'); refreshCat(); }
+function saveCategories(){
+  var clean=[]; _catDraft.forEach(function(c){ c=(c||'').trim(); if(c && clean.indexOf(c)<0) clean.push(c); });
+  if(clean.indexOf('General')<0) clean.unshift('General');
+  // reassign queries whose category was removed
+  SAVED.forEach(function(q){ if(clean.indexOf(q.cat)<0) q.cat='General'; });
+  CATS=clean;
+  // rebuild the Category filter dropdown
+  var sel=el('fCat'), cur=sel.value; sel.innerHTML=''; sel.appendChild(opt('All categories')); CATS.forEach(function(c){sel.appendChild(opt(c));});
+  sel.value = (CATS.indexOf(cur)>=0||cur==='All categories')?cur:'All categories';
+  closeModal(); renderLibrary(); toast('✓ Categories saved');
+}
+function tplCardHTML(t,i){return '<div class="tpl-card" onclick="useTemplate('+i+')"><div class="ti">'+t.icon+'</div><div class="tn">'+esc(t.name)+'</div><div class="td">'+esc(t.desc)+'</div></div>';}
+/* ---- row context menu (Open/Run/Export/Duplicate/Favourite/Rename/Delete) ---- */
+var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>'};
+function rowMenu(i,e){
+  e.stopPropagation(); closeRowMenu();
+  var r=SAVED[i];
+  var m=document.createElement('div'); m.className='row-menu'; m.id='rowMenuPop';
+  m.innerHTML=
+     '<button class="rm-item" onclick="rowMenuAct('+i+',\'edit\')">'+RMI.edit+'Open &amp; edit</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'run\')">'+RMI.run+'Run &amp; preview</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'export\')">'+RMI.exp+'Export to Excel</button>'
+    +'<div class="rm-sep"></div>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'dup\')">'+RMI.dup+'Duplicate</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'fav\')">'+RMI.fav+(r.fav?'Remove from favourites':'Add to favourites')+'</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'rename\')">'+RMI.ren+'Rename</button>'
+    +'<div class="rm-sep"></div>'
+    +'<button class="rm-item danger" onclick="rowMenuAct('+i+',\'del\')">'+RMI.del+'Delete</button>';
+  document.body.appendChild(m);
+  var rect=e.currentTarget.getBoundingClientRect();
+  var top=rect.bottom+6+window.scrollY;
+  var left=rect.right-196+window.scrollX; if(left<8)left=8;
+  // flip up if it would overflow the viewport bottom
+  if(rect.bottom+m.offsetHeight+10>window.innerHeight) top=rect.top-m.offsetHeight-6+window.scrollY;
+  m.style.top=top+'px'; m.style.left=left+'px';
+  setTimeout(function(){document.addEventListener('click',closeRowMenu,{once:true});},0);
+}
+function closeRowMenu(){var m=document.getElementById('rowMenuPop');if(m)m.remove();}
+function rowMenuAct(i,act){
+  closeRowMenu();
+  var r=SAVED[i]; if(!r)return;
+  if(act==='edit'){ openExisting(i); }
+  else if(act==='run'){ openExisting(i); switchTab('results'); }
+  else if(act==='export'){ toast('Exporting “'+r.name+'” to Excel…'); }
+  else if(act==='dup'){ var c=Object.assign({},r); c.name=r.name+' (copy)'; c.created='22/12/2026'; c.lastRun='—'; c.fav=false; c.recent=true; SAVED.splice(i+1,0,c); renderLibrary(); toast('✓ Duplicated “'+r.name+'”'); }
+  else if(act==='fav'){ toggleFav(i); toast(SAVED[i].fav?'✓ Added to favourites':'Removed from favourites'); }
+  else if(act==='rename'){ var nn=window.prompt('Rename query', r.name); if(nn&&nn.trim()){ r.name=nn.trim(); renderLibrary(); toast('✓ Renamed'); } }
+  else if(act==='del'){ if(window.confirm('Delete “'+r.name+'”? This can’t be undone.')){ SAVED.splice(i,1); delete SEL[i]; renderLibrary(); toast('Query deleted'); } }
+}
+/* ---- row context menu (Open/Run/Export/Duplicate/Favourite/Rename/Delete) ---- */
+var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>'};
+function rowMenu(i,e){
+  e.stopPropagation(); closeRowMenu();
+  var r=SAVED[i];
+  var m=document.createElement('div'); m.className='row-menu'; m.id='rowMenuPop';
+  m.innerHTML=
+     '<button class="rm-item" onclick="rowMenuAct('+i+',\'edit\')">'+RMI.edit+'Open &amp; edit</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'run\')">'+RMI.run+'Run &amp; preview</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'export\')">'+RMI.exp+'Export to Excel</button>'
+    +'<div class="rm-sep"></div>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'dup\')">'+RMI.dup+'Duplicate</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'fav\')">'+RMI.fav+(r.fav?'Remove from favourites':'Add to favourites')+'</button>'
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'rename\')">'+RMI.ren+'Rename</button>'
+    +'<div class="rm-sep"></div>'
+    +'<button class="rm-item danger" onclick="rowMenuAct('+i+',\'del\')">'+RMI.del+'Delete</button>';
+  document.body.appendChild(m);
+  var rect=e.currentTarget.getBoundingClientRect();
+  var top=rect.bottom+6+window.scrollY;
+  var left=rect.right-196+window.scrollX; if(left<8)left=8;
+  // flip up if it would overflow the viewport bottom
+  if(rect.bottom+m.offsetHeight+10>window.innerHeight) top=rect.top-m.offsetHeight-6+window.scrollY;
+  m.style.top=top+'px'; m.style.left=left+'px';
+  setTimeout(function(){document.addEventListener('click',closeRowMenu,{once:true});},0);
+}
+function closeRowMenu(){var m=document.getElementById('rowMenuPop');if(m)m.remove();}
+function rowMenuAct(i,act){
+  closeRowMenu();
+  var r=SAVED[i]; if(!r)return;
+  if(act==='edit'){ openExisting(i); }
+  else if(act==='run'){ openExisting(i); switchTab('results'); }
+  else if(act==='export'){ toast('Exporting “'+r.name+'” to Excel…'); }
+  else if(act==='dup'){ var c=Object.assign({},r); c.name=r.name+' (copy)'; c.created='22/12/2026'; c.lastRun='—'; c.fav=false; c.recent=true; SAVED.splice(i+1,0,c); renderLibrary(); toast('✓ Duplicated “'+r.name+'”'); }
+  else if(act==='fav'){ toggleFav(i); toast(SAVED[i].fav?'✓ Added to favourites':'Removed from favourites'); }
+  else if(act==='rename'){ var nn=window.prompt('Rename query', r.name); if(nn&&nn.trim()){ r.name=nn.trim(); renderLibrary(); toast('✓ Renamed'); } }
+  else if(act==='del'){ if(window.confirm('Delete “'+r.name+'”? This can’t be undone.')){ SAVED.splice(i,1); delete SEL[i]; renderLibrary(); toast('Query deleted'); } }
+}
+function toggleFav(i){SAVED[i].fav=!SAVED[i].fav;renderLibrary();}
+function toggleSel(i,on){if(on)SEL[i]=true;else delete SEL[i];updBulk();renderLibrary();}
+function clearSel(){SEL={};updBulk();renderLibrary();}
+function updBulk(){var n=Object.keys(SEL).length;var bb=el('bulkbar');bb.classList.toggle('show',n>0);el('bulkCount').textContent=n+' selected';var mb=el('mergeBtn');mb.disabled=(n!==2);mb.style.opacity=(n===2?'1':'.5');mb.title=(n===2?'Merge these two queries':'Select exactly two queries to merge');}
+function mergeSelected(){var ids=Object.keys(SEL);if(ids.length!==2){toast('Select exactly two queries to merge.');return;}var a=SAVED[ids[0]].name,b=SAVED[ids[1]].name;clearSel();openMerge(a,b);}
+
+/* split menu */
+function toggleSplit(e){e.stopPropagation();el('splitMenu').classList.toggle('show');}
+function closeSplit(){el('splitMenu').classList.remove('show');}
+document.addEventListener('click',function(){closeSplit();});
+
+/* ============================================================
+   EDITOR STATE  (criteria = nested group model)
+   ============================================================ */
+var Q=null;
+var _gid=0; function gid(){return 'g'+(++_gid);}
+function cond(field,type,path,op,val){return {kind:'cond',field:field,type:type,path:path,op:op||((OPS[type]||OPS.text)[0]),val:val||'',enumVals:[]};}
+function col(field,type,path){return {field:field,type:type,path:path};}
+function newQueryState(entity,name){
+  return {entity:entity,format:'Dynamic',layout:'Multi-row',name:name||('New '+CATALOG[entity].label.toLowerCase()+' query'),
+    criteria:{kind:'group',id:gid(),match:'ALL',items:[]},columns:[],sort:[],treeOpen:{},activeGroup:null,isNew:true,savedIndex:-1,merged:false,merge:null};
+}
+
+/* ---------- modals ---------- */
+function modalShell(title,bodyHTML,footHTML,wide){
+  var scrim=document.createElement('div');scrim.className='scrim';scrim.onclick=closeModal;
+  var m=document.createElement('div');m.className='modal';if(wide)m.style.width='min(620px,94vw)';
+  m.innerHTML='<div class="modal-head"><h3>'+title+'</h3><span class="modal-x" onclick="closeModal()">✕</span></div><div class="modal-body">'+bodyHTML+'</div><div class="modal-foot">'+footHTML+'</div>';
+  document.body.appendChild(scrim);document.body.appendChild(m);
+  requestAnimationFrame(function(){scrim.classList.add('show');m.classList.add('show');});
+  window.__modal=[scrim,m];
+}
+function closeModal(){if(window.__modal){window.__modal.forEach(function(x){x.classList.remove('show');setTimeout(function(){x.remove();},160);});window.__modal=null;}}
+function modalError(msg){
+  var m=window.__modal&&window.__modal[1]; if(!m)return;
+  var body=m.querySelector('.modal-body'); var e=body.querySelector('#mErr');
+  if(!e){e=document.createElement('div');e.id='mErr';e.className='m-err';e.innerHTML='<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.5M7 9.6v.2"/></svg><span></span>';body.insertBefore(e,body.firstChild);}
+  e.querySelector('span').textContent=msg; e.classList.add('show');
+}
+function markInvalid(id){var f=document.getElementById(id);if(f){f.classList.add('invalid');f.addEventListener('input',function(){f.classList.remove('invalid');},{once:true});f.focus();}}
+function addSortField(){ var used=Q.sort.map(function(s){return s.field;}); var next=Q.columns.find(function(c){return used.indexOf(c.field)<0;})||Q.columns[0]; Q.sort.push({field:next.field,dir:'Ascending'}); renderSort(); }
+function modalError(msg){
+  var m=window.__modal&&window.__modal[1]; if(!m)return;
+  var body=m.querySelector('.modal-body'); var e=body.querySelector('#mErr');
+  if(!e){e=document.createElement('div');e.id='mErr';e.className='m-err';e.innerHTML='<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.5M7 9.6v.2"/></svg><span></span>';body.insertBefore(e,body.firstChild);}
+  e.querySelector('span').textContent=msg; e.classList.add('show');
+}
+function markInvalid(id){var f=document.getElementById(id);if(f){f.classList.add('invalid');f.addEventListener('input',function(){f.classList.remove('invalid');},{once:true});f.focus();}}
+function addSortField(){ var used=Q.sort.map(function(s){return s.field;}); var next=Q.columns.find(function(c){return used.indexOf(c.field)<0;})||Q.columns[0]; Q.sort.push({field:next.field,dir:'Ascending'}); renderSort(); }
+
+/* NEW QUERY — record type + template only (format/layout deferred to Save) */
+var _nqType='Constituent';
+function openNewQuery(){
+  _nqType='Constituent';
+  var gridHTML=ENTITY_GROUPS.map(function(g){
+    var cards=Object.keys(CATALOG).filter(function(k){return ENTITY_META[k].group===g;}).map(function(k){
+      var m=ENTITY_META[k];
+      return '<div class="type-card'+(k==='Constituent'?' sel':'')+'" data-k="'+k+'" onclick="pickType(this)"><div class="ti '+m.color+'">'+m.icon+'</div><div class="tcbody"><div class="tn">'+CATALOG[k].label+'</div><div class="tdz">'+esc(CATALOG[k].note)+'</div></div><span class="tc-count" title="records in your database">'+m.count+'</span></div>';
+    }).join('');
+    return '<div class="tc-group-label">'+g+'</div><div class="type-grid">'+cards+'</div>';
+  }).join('');
+  modalShell('New query',
+    '<div class="mf" style="margin-bottom:8px"><label>What are you querying?</label></div>'+gridHTML
+    +'<div class="help" style="margin-top:10px">You can still reach linked records (gifts, pledges, relationships…) from whichever you choose. Format &amp; layout are set when you save.</div>'
+    +'<div class="tc-group-label" style="margin-top:16px">Or start from a template</div><div class="tpl-grid">'+TEMPLATES.map(function(t,i){return tplCardHTML(t,i);}).join('')+'</div>',
+    '<button class="btn btn-primary" onclick="confirmNewQuery()">Start building →</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>',true);
+}
+function pickType(elm){document.querySelectorAll('.type-card').forEach(function(c){c.classList.remove('sel');});elm.classList.add('sel');_nqType=elm.dataset.k;}
+function confirmNewQuery(){Q=newQueryState(_nqType);closeModal();openEditor();}
+function useTemplate(i){var t=TEMPLATES[i];Q=newQueryState(t.entity,t.name);t.build(Q);Q.name=t.name==='Blank query'?'New constituent query':t.name;closeModal();openEditor();}
+
+var mergeSel={1:-1,2:-1};
+function qcomboHTML(n){
+  return '<div class="qcombo" id="qcombo'+n+'"><div class="qc-input"><input id="mq'+n+'" autocomplete="off" placeholder="Search a saved query…" oninput="mergeType('+n+')" onfocus="mergeOpen('+n+')"><svg class="qc-car" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5l3 3 3-3"/></svg></div><div class="qlist" id="mq'+n+'list"></div></div>';
+}
+function openMerge(aName,bName){
+  mergeSel={1:-1,2:-1};
+  modalShell('New merge query',
+    '<div class="mf"><label>Query 1 <span class="req">*</span></label>'+qcomboHTML(1)+'</div>'
+    +'<div class="mf"><label>Query 2 <span class="req">*</span></label>'+qcomboHTML(2)+'</div>'
+    +'<div class="mf"><label>Combine with <span class="req">*</span></label><select id="mop"><option>AND — records in both</option><option>OR — records in either</option><option>XOR — in one, not both</option><option>SUBTRACT — in first, not second</option></select><div class="help">Tip: you can also select two queries in the library list and click “Merge selected”.</div></div>',
+    '<button class="btn btn-primary" onclick="confirmMerge()">Create merge</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>');
+  // pre-select if names were passed (from "Merge selected")
+  [[1,aName],[2,bName]].forEach(function(p){ if(p[1]){ var i=SAVED.findIndex(function(q){return q.name===p[1];}); if(i>=0) mergeSet(p[0],i); } });
+}
+function mergeList(n){
+  var q=(el('mq'+n).value||'').toLowerCase();
+  var items=SAVED.map(function(r,i){return {r:r,i:i};}).filter(function(x){ return !q || x.r.name.toLowerCase().indexOf(q)>=0 || (x.r.desc||'').toLowerCase().indexOf(q)>=0; });
+  var list=el('mq'+n+'list'); if(!list)return;
+  if(!items.length){ list.innerHTML='<div class="qempty">No saved query matches.</div>'; return; }
+  list.innerHTML=items.map(function(x){
+    var r=x.r, ic=r.merged?'<circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/>':'<ellipse cx="7" cy="3.5" rx="5" ry="2"/><path d="M2 3.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7"/>';
+    return '<div class="qitem" onclick="mergeSet('+n+','+x.i+')"><span class="qi-ic"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'+ic+'</svg></span><div class="qi-body"><div class="qi-name">'+esc(r.name)+'</div><div class="qi-meta">'+r.type+' · '+r.cat+'</div></div><span class="qi-r">'+r.records.toLocaleString()+'</span></div>';
+  }).join('');
+}
+function mergeOpen(n){ mergeList(n); el('mq'+n+'list').classList.add('show'); }
+function mergeType(n){ mergeSel[n]=-1; el('qcombo'+n).classList.remove('sel'); el('mq'+n).classList.remove('invalid'); mergeOpen(n); }
+function mergeSet(n,i){ mergeSel[n]=i; var inp=el('mq'+n); inp.value=SAVED[i].name; inp.classList.remove('invalid'); el('qcombo'+n).classList.add('sel'); var l=el('mq'+n+'list'); if(l)l.classList.remove('show'); }
+document.addEventListener('click',function(e){ if(!window.__modal)return; if(!e.target.closest('.qcombo')){ var a=el('mq1list'),b=el('mq2list'); if(a)a.classList.remove('show'); if(b)b.classList.remove('show'); } });
+var MERGE_SYM={AND:'∩',OR:'∪',XOR:'⊕',SUB:'∖'};
+function confirmMerge(){
+  if(mergeSel[1]<0){ modalError('Choose the first query to merge.'); markInvalid('mq1'); return; }
+  if(mergeSel[2]<0){ modalError('Choose the second query to merge.'); markInvalid('mq2'); return; }
+  if(mergeSel[1]===mergeSel[2]){ modalError('Pick two different queries to merge.'); markInvalid('mq2'); return; }
+  var opMap={AND:'AND',OR:'OR',XOR:'XOR',SUBTRACT:'SUB'};
+  var op=opMap[(el('mop').value||'').split(' ')[0]]||'AND';
+  var a=SAVED[mergeSel[1]].qid, b=SAVED[mergeSel[2]].qid;
+  closeModal();
+  Q=newQueryState('Constituent', SAVED[mergeSel[1]].name+' '+MERGE_SYM[op]+' '+SAVED[mergeSel[2]].name);
+  Q.merged=true; Q.merge={a:a,b:b,op:op};
+  Q.columns=[col('Name','text','Constituent'),col('Total Giving','cur','Constituent › Summary Information'),col('Last Gift Date','date','Constituent › Last Gift')];
+  openEditor();
+  toast('Merge created — '+realCount().toLocaleString()+' donors. Choose output columns, then save.');
+}
+
+/* ---------- open / close editor ---------- */
+function openExisting(i){
+  var r=SAVED[i];Q=newQueryState(entityKeyFor(r.type),r.name);Q.isNew=false;Q.savedIndex=i;Q.format=r.format;Q.layout=r.layout;Q.merged=r.merged;
+  if(r.merge){ Q.merge={a:r.merge.a,b:r.merge.b,op:r.merge.op}; Q.merged=true; }
+  else if(r.crit){ Q.criteria=r.crit; }
+  else { Q.criteria={kind:'group',id:gid(),match:'ALL',items:[cond('Last Gift Date','date','Constituent › Last Gift','in the last','12 months')]}; }
+  Q.columns=(r.cols&&r.cols.length)?r.cols.slice():[col('Name','text','Constituent'),col('Constituent ID','id','Constituent'),col('Total Giving','cur','Constituent › Summary Information')];
+  openEditor();
+}
+function entityKeyFor(label){var k=Object.keys(CATALOG).find(function(x){return CATALOG[x].label===label;});return k||'Constituent';}
+function openEditor(){
+  el('library').style.display='none';el('editor').style.display='block';
+  Q.activeGroup=Q.criteria.id;
+  el('edTitle').textContent='Query editor — '+Q.name;
+  el('edCrumb').textContent=Q.name;
+  el('edSub').textContent=CATALOG[Q.entity].label+' query'+(Q.merged?' · merged':'');
+  el('optFormat').value=Q.format;updFormatDesc();
+  switchTab('criteria');renderTree();renderTree2();renderCriteria();renderColumns();renderSort();updEstimate();
+  el('fieldCnt').textContent=countFields(CATALOG[Q.entity].root)+' fields';
+  window.scrollTo(0,0);
+}
+function backToLibrary(){el('editor').style.display='none';el('library').style.display='block';renderLibrary();window.scrollTo(0,0);}
+
+/* ---------- tabs ---------- */
+var _curTab='criteria';
+function switchTab(t){
+  _curTab=t;
+  document.querySelectorAll('.ed-tab').forEach(function(x){x.classList.toggle('on',x.dataset.tab===t);});
+  ['criteria','output','sort','options','results'].forEach(function(n){el('tab-'+n).style.display=(n===t?'':'none');});
+  updEstimate(); // refresh the context banner so its guidance matches this tab
+  if(t==='sort')renderSort(); if(t==='results')runQuery();
+}
+function updFormatDesc(){var v=el('optFormat').value;el('optFmtDesc').textContent=v==='Dynamic'?'Re-runs live every time the query or report opens — always current.':'A frozen snapshot of the records that matched when it was last run.';if(Q)Q.format=v;}
+
+/* ---------- tree + pins/recents ---------- */
+var PINS={}; var RECENTS=[];
+function buildTree(nodes,path,depth,sv,onPick){
+  depth=depth||0;var html='';
+  (nodes||[]).forEach(function(nd){
+    var np=path+' › '+nd.l;
+    if(nd.node==='field'){
+      if(sv&&nd.l.toLowerCase().indexOf(sv)<0)return;
+      html+=fieldHTML(nd,path,onPick);
+    }else{
+      var childHTML=buildTree(nd.children,np,depth+1,sv,onPick);
+      if(sv&&!childHTML)return;
+      var open=sv?true:!!(Q.treeOpen[np]);
+      html+='<div class="tnode"><div class="tgroup '+(open?'open':'')+'" onclick="toggleGroup(this,\''+esc(np).replace(/'/g,"\\'")+'\')"><svg class="car" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 2.5l3.5 3.5L4 9.5"/></svg>'+(nd.linked?'<i class="kind l">▸</i>':'')+esc(nd.l)+'</div><div class="tchildren" style="display:'+(open?'block':'none')+'">'+childHTML+'</div></div>';
+    }
+  });
+  return html;
+}
+function fieldHTML(nd,path,onPick){
+  var sym=nd.k==='a'?'Σ':(nd.k==='x'?'☁':'T');var key=path+'|'+nd.l;
+  return '<div class="tfield" onclick="'+onPick+'(this)" data-field="'+esc(nd.l)+'" data-type="'+nd.t+'" data-path="'+esc(path)+'"><i class="kind '+nd.k+'">'+sym+'</i>'+esc(nd.l)+'<span class="fpin '+(PINS[key]?'on':'')+'" onclick="event.stopPropagation();togglePin(\''+esc(key).replace(/'/g,"\\'")+'\')" title="Pin field">★</span></div>';
+}
+function togglePin(key){if(PINS[key])delete PINS[key];else PINS[key]=true;renderTree();renderTree2();}
+function quickSection(onPick){
+  // build Pinned + Recent from flat lookups
+  var items=[];
+  Object.keys(PINS).forEach(function(k){var p=k.split('|');items.push({l:p[1],path:p[0]});});
+  var html='';
+  if(items.length){ html+='<div class="tsec">Pinned</div>'+items.map(function(it){return quickField(it.l,it.path,onPick);}).join(''); }
+  if(RECENTS.length){ html+='<div class="tsec">Recently used</div>'+RECENTS.slice(0,5).map(function(it){return quickField(it.field,it.path,onPick);}).join(''); }
+  if(html) html+='<div class="tsec">All fields</div>';
+  return html;
+}
+function quickField(field,path,onPick){ return '<div class="tfield" onclick="'+onPick+'(this)" data-field="'+esc(field)+'" data-type="'+fieldType(path,field)+'" data-path="'+esc(path)+'"><i class="kind d">T</i>'+esc(field)+'</div>'; }
+function fieldType(path,field){ var ft='text'; function walk(nodes){(nodes||[]).forEach(function(n){if(n.node==='field'&&n.l===field)ft=n.t;else if(n.children)walk(n.children);});} walk(CATALOG[Q.entity].root); return ft; }
+function renderTree(){var sv=(el('treeSearch').value||'').toLowerCase();var head=sv?'':quickSection('pickCriteriaField');el('tree').innerHTML=head+buildTree(CATALOG[Q.entity].root,CATALOG[Q.entity].label,0,sv,'pickCriteriaField');}
+function renderTree2(){var sv=(el('treeSearch2').value||'').toLowerCase();var head=sv?'':quickSection('pickOutputField');el('tree2').innerHTML=head+buildTree(CATALOG[Q.entity].root,CATALOG[Q.entity].label,0,sv,'pickOutputField');}
+function toggleGroup(elm,key){var open=!elm.classList.contains('open');elm.classList.toggle('open',open);var k=elm.nextElementSibling;if(k)k.style.display=open?'block':'none';Q.treeOpen[key]=open;}
+
+/* ---------- criteria (groups) ---------- */
+function findGroup(node,id){if(node.id===id)return node;for(var i=0;i<node.items.length;i++){var it=node.items[i];if(it.kind==='group'){var r=findGroup(it,id);if(r)return r;}}return null;}
+function pickCriteriaField(elm){ if(Q.merge){ toast('This is a merge query — adjust its two source queries or the Output / Sort instead.'); return; } openCriteriaModal(elm.dataset.field,elm.dataset.type,elm.dataset.path,null); }
+function openCriteriaModal(field,type,path,editRef){
+  var ops=OPS[type]||OPS.text;var opOptions=ops.map(function(o){return '<option>'+o+'</option>';}).join('');
+  var valHTML;
+  if(type==='bool'){valHTML='<div class="help">This condition needs no value.</div>';}
+  else if(type==='enum'){var opts=enumValues(field);valHTML='<div class="enum-box">'+opts.map(function(o){return '<label><input type="checkbox" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';}).join('')+'</div><div class="enum-hint">Select one or more values to match.</div>';}
+  else if(type==='date'){valHTML='<input id="cmVal" placeholder="e.g. 14/12/2026, or «12 months» for ‘in the last’">';}
+  else if(type==='num'||type==='cur'){valHTML='<input id="cmVal" placeholder="Enter a '+(type==='cur'?'dollar amount':'number')+'…">';}
+  else{valHTML='<input id="cmVal" placeholder="Enter a value…">';}
+  window.__critCtx={field:field,type:type,path:path,editRef:editRef};
+  modalShell('Edit field criteria — '+esc(field),
+    '<div class="mf"><label>Field</label><input value="'+esc(field)+'" readonly style="background:#F8FAFC"></div>'
+    +'<div class="mf"><label>Operator <span class="req">*</span></label><select id="cmOp" onchange="critOpChange()">'+opOptions+'</select></div>'
+    +'<div class="mf" id="cmValWrap"><label>Value <span class="req">*</span></label>'+valHTML+'</div>',
+    '<button class="btn btn-primary" onclick="commitCriteria()">OK</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>');
+  if(editRef){ var ex=editRef; el('cmOp').value=ex.op; if(ex.type==='enum'){(ex.enumVals||[]).forEach(function(v){var cb=document.querySelector('.enum-box input[value="'+cssEsc(v)+'"]');if(cb)cb.checked=true;});} else if(el('cmVal')) el('cmVal').value=ex.val||''; }
+  critOpChange();
+}
+function cssEsc(v){ try{return (window.CSS&&CSS.escape)?CSS.escape(v):String(v).replace(/"/g,'\\"');}catch(e){return String(v);} }
+function noValueOp(op,type){ return type==='bool' || /is blank|is not blank/.test(op); }
+function critOpChange(){
+  var ctx=window.__critCtx; var op=el('cmOp').value; var wrap=el('cmValWrap');
+  if(wrap) wrap.style.display = noValueOp(op,ctx.type) ? 'none' : '';
+}
+function commitCriteria(){
+  var c=window.__critCtx;var op=el('cmOp').value;var val='',ev=[];
+  if(c.type==='enum'){document.querySelectorAll('.enum-box input:checked').forEach(function(x){ev.push(x.value);});val=ev.join(', ');}
+  else if(c.type!=='bool'){var inp=el('cmVal');val=inp?inp.value:'';}
+  // required validation
+  if(!noValueOp(op,c.type)){
+    if(c.type==='enum'){ if(!ev.length){ modalError('Select at least one value to match.'); return; } }
+    else if(!val.trim()){ modalError('Enter a value for this condition.'); markInvalid('cmVal'); return; }
+  }
+  // required validation
+  if(!noValueOp(op,c.type)){
+    if(c.type==='enum'){ if(!ev.length){ modalError('Select at least one value to match.'); return; } }
+    else if(!val.trim()){ modalError('Enter a value for this condition.'); markInvalid('cmVal'); return; }
+  }
+  if(c.editRef){ c.editRef.op=op;c.editRef.val=val;c.editRef.enumVals=ev; }
+  else{
+    var g=findGroup(Q.criteria,Q.activeGroup)||Q.criteria;
+    var row=cond(c.field,c.type,c.path,op,val);row.enumVals=ev;g.items.push(row);
+    RECENTS=RECENTS.filter(function(r){return !(r.field===c.field&&r.path===c.path);});RECENTS.unshift({field:c.field,path:c.path});
+  }
+  closeModal();renderCriteria();updEstimate();renderTree();toast('✓ Condition added');
+}
+function renderGroup(g,depth){
+  depth=depth||0;
+  var active=(g.id===Q.activeGroup);
+  var matchSel='<div class="cg-match">Match <select onchange="setMatch(\''+g.id+'\',this.value)"><option '+(g.match==='ALL'?'selected':'')+'>ALL</option><option '+(g.match==='ANY'?'selected':'')+'>ANY</option></select> of:</div>';
+  var head='<div class="cg-head">'+matchSel+(active?'<span class="cg-active-tag">Adding here</span>':'<span class="cg-set-active" onclick="setActive(\''+g.id+'\')">Add here</span>')+'</div>';
+  var items=g.items.map(function(it,idx){
+    if(it.kind==='group')return renderGroup(it,depth+1);
+    var expr=it.type==='bool'?it.op:(it.op+' ');
+    var valHTML=it.type==='bool'?'':( (it.enumVals&&it.enumVals.length)? it.enumVals.map(function(v){return '<span class="vchip">'+esc(v)+'</span>';}).join('') : '<span class="vchip">'+esc(it.val||'…')+'</span>');
+    return '<div class="cond-row"><div class="cond-main"><div class="cond-field">'+esc(it.field)+'</div><div class="cond-expr">'+esc(expr)+valHTML+' <span class="muted">· '+esc(it.path)+'</span></div></div>'
+      +'<div class="cond-acts">'
+      +'<button class="ic-btn" title="Edit" onclick="editCond(\''+g.id+'\','+idx+')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg></button>'
+      +'<button class="ic-btn" title="Remove" onclick="delCond(\''+g.id+'\','+idx+')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>'
+      +'</div></div>';
+  }).join('');
+  var empty=g.items.length?'':'<div class="crit-empty">Click a field on the left to add a condition'+(depth>0?' to this group':'')+'.</div>';
+  var foot='<div class="cg-foot"><button class="cg-add" onclick="setActive(\''+g.id+'\');toast(\'Now click a field on the left to add it here\')"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>Condition</button>'
+    +(depth<1?'<button class="cg-add ghost" onclick="addGroup(\''+g.id+'\')"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3.5h8M2 6h8M2 8.5h5"/></svg>Sub-group (ANY/ALL)</button>':'')
+    +(depth>0?'<button class="cg-add ghost" style="margin-left:auto" onclick="delGroup(\''+g.id+'\')">Remove group</button>':'')+'</div>';
+  return '<div class="cgroup '+(depth>0?'nested':'')+(active?' active':'')+'" onclick="setActive(\''+g.id+'\')">'+head+items+empty+foot+'</div>';
+}
+function renderCriteria(){
+  if(Q.merge){ renderMergePanel(); return; }
+  var total=countConds(Q.criteria);
+  el('critCnt').textContent=total+' condition'+(total===1?'':'s');
+  el('critBody').innerHTML=renderGroup(Q.criteria,0);
+}
+function mergeOpLabel(op){return {AND:'in BOTH queries',OR:'in EITHER query',XOR:'in exactly ONE query',SUB:'in the first but NOT the second'}[op];}
+function renderMergePanel(){
+  var A=savedByRef(Q.merge.a), B=savedByRef(Q.merge.b), op=Q.merge.op;
+  var na=A?donorsForSaved(A).length:0, nb=B?donorsForSaved(B).length:0;
+  el('critCnt').textContent='merged';
+  var qcard=function(r,n){ return '<div class="mq-card"><span class="mq-ic"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'+(r.merged?'<circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/>':'<ellipse cx="7" cy="3.5" rx="5" ry="2"/><path d="M2 3.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7"/>')+'</svg></span><div style="flex:1;min-width:0"><div class="mq-name">'+esc(r.name)+'</div><div class="mq-meta">'+r.type+' · '+r.cat+'</div></div><span class="mq-n">'+n.toLocaleString()+'</span></div>'; };
+  el('critBody').innerHTML=
+    '<div class="merge-wrap"><div class="merge-head"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg> This is a <b>merge query</b> — it combines two saved queries with set logic.</div>'
+    +qcard(A,na)
+    +'<div class="merge-op"><select class="q-select" onchange="setMergeOp(this.value)"><option value="AND"'+(op==='AND'?' selected':'')+'>'+MERGE_SYM.AND+'  Keep donors '+mergeOpLabel('AND')+'</option><option value="OR"'+(op==='OR'?' selected':'')+'>'+MERGE_SYM.OR+'  Keep donors '+mergeOpLabel('OR')+'</option><option value="XOR"'+(op==='XOR'?' selected':'')+'>'+MERGE_SYM.XOR+'  Keep donors '+mergeOpLabel('XOR')+'</option><option value="SUB"'+(op==='SUB'?' selected':'')+'>'+MERGE_SYM.SUB+'  Keep donors '+mergeOpLabel('SUB')+'</option></select></div>'
+    +qcard(B,nb)
+    +'<div class="merge-result"><b>'+realCount().toLocaleString()+'</b> donors '+esc(mergeOpLabel(op))+'</div>'
+    +'<div class="merge-foot"><button class="cg-add ghost" onclick="openMerge()">Change source queries</button></div></div>';
+}
+function setMergeOp(op){ Q.merge.op=op; renderCriteria(); updEstimate(); }
+function countConds(g){var n=0;g.items.forEach(function(it){if(it.kind==='group')n+=countConds(it);else n++;});return n;}
+function setMatch(id,v){var g=findGroup(Q.criteria,id);if(g){g.match=v;renderCriteria();updEstimate();}}
+function setActive(id){Q.activeGroup=id;renderCriteria();}
+function addGroup(parentId){var p=findGroup(Q.criteria,parentId);if(p){var ng={kind:'group',id:gid(),match:'ANY',items:[]};p.items.push(ng);Q.activeGroup=ng.id;renderCriteria();}}
+function delGroup(id){(function rm(node){node.items=node.items.filter(function(it){return !(it.kind==='group'&&it.id===id);});node.items.forEach(function(it){if(it.kind==='group')rm(it);});})(Q.criteria);if(Q.activeGroup===id)Q.activeGroup=Q.criteria.id;renderCriteria();updEstimate();}
+function editCond(gid_,idx){var g=findGroup(Q.criteria,gid_);var it=g.items[idx];openCriteriaModal(it.field,it.type,it.path,it);}
+function delCond(gid_,idx){var g=findGroup(Q.criteria,gid_);g.items.splice(idx,1);renderCriteria();updEstimate();}
+
+/* ---------- live estimate + sentence ---------- */
+/* ============================================================
+   REAL DATA ENGINE — seeded 3,847-donor dataset (counts only)
+   Powers the live record count + the Results preview with real,
+   stable numbers computed from actual records. UI is unchanged.
+   ============================================================ */
+var AQ_TODAY='2026-05-04', AQDATA=null;
+function aqData(){
+  if(AQDATA) return AQDATA;
+  var seed=20260504;function R(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+  var P=function(a){return a[R()*a.length|0];},chance=function(p){return R()<p;},rint=function(a,b){return a+(R()*(b-a+1)|0);};
+  var FN='James Mary Robert Patricia John Linda Michael Elena David Susan Thomas Teresa Carlos Maria Daniel Anne Peter Grace Paul Rosa Mark Helen Kevin Lucy Brian Joan Luis Clare Stephen Ruth'.split(' ');
+  var LN='Sullivan Kowalski Ramirez Nguyen Murphy Rossi Hennessy Carter Walsh Fernandez Grant Lin Morrison Costa Doyle Novak Reilly Santos Keller Byrne Ortega Fischer Moran Tran Gallo Quinn Barrett Silva Dunn Vega'.split(' ');
+  var CT=[['Albany','NY','12207'],['Troy','NY','12180'],['Schenectady','NY','12305'],['Saratoga Springs','NY','12866'],['Hudson','NY','12534'],['Bennington','VT','05201'],['Pittsfield','MA','01201'],['Naples','FL','34102'],['Ridgewood','NJ','07450']];
+  var PARISH=["St. Mary's Cathedral","St. Joseph's",'Holy Cross','St. Catherine of Siena','Blessed Trinity',"St. Anthony's",'Holy Family','San Juan Diego'];
+  var STAGE=['Identification','Cultivation','Solicitation','Stewardship'],OFFICER=['Sarah Reynolds','Bridget McCarthy','Julia Kelleher'];
+  var GENDER=['Female','Male','Not recorded'],MARITAL=['Married','Single','Widowed','Divorced'],INDUSTRY=['Accounting','Construction','Education','Finance','Health care','Law','Retail'],INCOME=['Under $20,000','$20,000 to $49,999','$50,000 to $99,999','$100,000 to $249,999','$250,000 and over'];
+  var iso=function(d){return d.toISOString().slice(0,10);},day=function(a,b){var x=Date.parse(a),y=Date.parse(b);return iso(new Date(x+Math.floor(R()*(y-x)/864e5)*864e5));};
+  var FY=function(n){return [(n-1)+'-07-01', n+'-06-30'];};
+  var D=[];
+  for(var i=0;i<3847;i++){
+    var type=chance(.1)?'Organization':chance(.35)?'Household':'Individual',fn=P(FN),ln=P(LN),sp=type==='Household'?P(FN):'',city=P(CT);
+    var biz=type==='Organization'?ln+P([' Family Foundation',' Construction LLC',' Insurance Group',' Charitable Trust']):'';
+    var c={name:biz||(sp?(fn+' & '+sp+' '+ln):(fn+' '+ln)),last:ln,type:type,parish:chance(.05)?'':P(PARISH),state:city[1],city:city[0],zip:city[2],
+      street:chance(.06)?'':rint(10,980)+' '+P(['Oak St','Maple Ave','Church St','Lake Dr','Elm St','Hill Rd']),
+      email:chance(.27)?'':(fn+'.'+ln+i+'@example.org').toLowerCase(),phone:chance(.3)?'':('(518) 555-0'+rint(100,199)),
+      dead:(type!=='Organization'&&chance(.045))?'Yes':'No',inactive:chance(.05)?'Yes':'No',age:(type==='Organization'||chance(.4))?'':rint(28,92),
+      lang:chance(.14)?'Spanish':chance(.03)?'Vietnamese':'English',g:[]};
+    c.gender=(type==='Organization'||type==='Household')?'':P(GENDER);
+    c.marital=type==='Organization'?'':(sp?'Married':P(MARITAL));
+    c.industry=chance(.4)?P(INDUSTRY):'';c.income=(type!=='Organization'&&chance(.35))?P(INCOME):'';c.match=(c.industry&&chance(.3))?'Yes':'No';
+    var cls=R(),lvl=cls<.03?4000:cls<.15?700:cls<.55?150:60;
+    var amt=function(){var v=lvl*(.4+R()*1.8);return v>=1000?Math.round(v/250)*250:Math.max(10,Math.round(v/5)*5);};
+    if(cls<.9){var start=rint(2020,2026),on=true;for(var y=start;y<=2026;y++){if(y>start)on=chance(on?(cls<.2?.86:.66):.22);if(on){var w=FY(y);for(var kk=rint(1,2);kk--;)c.g.push({amt:amt(),date:day(w[0],y===2026?AQ_TODAY:w[1])});}}}
+    c.g.sort(function(a,b){return a.date<b.date?-1:1;});
+    var S=function(a){return a.reduce(function(n,x){return n+x.amt;},0);},fy=function(y){var w=FY(y);return S(c.g.filter(function(x){return x.date>=w[0]&&x.date<=w[1];}));};
+    c.ltg=S(c.g);c.n=c.g.length;c.fyAmt=fy(2026);c.lyAmt=fy(2025);c.pyAmt=fy(2024);
+    var last=c.g[c.g.length-1],first=c.g[0];c.fd=first?first.date:'';c.fa=first?first.amt:'';c.ld=last?last.date:'';c.la=last?last.amt:'';c.big=c.n?Math.max.apply(null,c.g.map(function(x){return x.amt;})):'';
+    var run=0;for(var yy=2026;yy>2019;yy--){if(fy(yy)>0)run++;else if(yy<2026)break;}c.run=run;
+    c.lybunt=(c.lyAmt>0&&c.fyAmt===0)?'Yes':'No';c.sybunt=(c.ltg>0&&c.fyAmt===0&&c.lyAmt===0)?'Yes':'No';
+    c.avg=c.n?Math.round(c.ltg/c.n):0;
+    if(c.ltg>=10000){c.officer=P(OFFICER);c.stage=P(STAGE);c.capNum=c.ltg>60000?150000:60000;}
+    else{c.officer=chance(.03)?P(OFFICER):'';c.stage=c.officer?'Identification':'';c.capNum=chance(.45)?(c.ltg>20000?60000:c.ltg>6000?15000:2500):0;}
+    c._giftN=c.n; c._pledgeN=chance(.07)?1:0;
+    D.push(c);
+  }
+  AQDATA=D;return D;
+}
+/* map OUR field labels -> a value on a donor record. Unmapped fields are ignored (don't filter). */
+var FIELDMAP={
+  'Name':function(c){return c.name;},'Last Name':function(c){return c.last;},'First Name':function(c){return String(c.name).split(' ')[0];},
+  'Gender':function(c){return c.gender;},'Marital Status':function(c){return c.marital;},'Age':function(c){return c.age;},
+  'Deceased':function(c){return c.dead;},'Inactive?':function(c){return c.inactive;},'City':function(c){return c.city;},'State':function(c){return c.state;},
+  'ZIP / Postal Code':function(c){return c.zip;},'Email':function(c){return c.email;},'Number':function(c){return c.phone;},'Industry':function(c){return c.industry;},'Income':function(c){return c.income;},'Organization Matches Gifts?':function(c){return c.match;},
+  'Constituency':function(c){return c.parish;},
+  'Total Giving':function(c){return c.ltg;},'Total Giving This Year':function(c){return c.fyAmt;},'Lifetime Soft Credits':function(c){return Math.round(c.ltg*0.1);},
+  'Gift Count':function(c){return c.n;},'Years Giving':function(c){return c.run;},'Consecutive Years':function(c){return c.run;},'Average Gift':function(c){return c.avg;},'Largest Year Total':function(c){return c.big;},
+  'LYBUNT?':function(c){return c.lybunt;},'SYBUNT?':function(c){return c.sybunt;},
+  'Last Gift Amount':function(c){return c.la;},'Last Gift Date':function(c){return c.ld;},'First Gift Amount':function(c){return c.fa;},'First Gift Date':function(c){return c.fd;},'Largest Gift Amount':function(c){return c.big;},
+  'Capacity':function(c){return c.capNum;},'Prospect Manager':function(c){return c.officer;},'Stage':function(c){return c.stage;},
+  'Gift Amount':function(c){return c.la;},'Gift Date':function(c){return c.ld;}
+};
+function aqVal(field,c){var fn=FIELDMAP[field];return fn?fn(c):undefined;}
+function aqNum(v){if(v==null||v==='')return NaN;return parseFloat(String(v).replace(/[$,\s]/g,''));}
+function aqParseDate(s){s=String(s||'').trim();var m;if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);if(m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/))return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return null;}
+function aqRel(val){var m=String(val||'').match(/(\d+)\s*(day|week|month|year)/i);if(!m)return null;var n=+m[1],u=m[2].toLowerCase(),days=u==='day'?n:u==='week'?n*7:u==='month'?n*30:n*365;var dt=new Date(AQ_TODAY+'T12:00:00');dt.setDate(dt.getDate()-days);return dt.toISOString().slice(0,10);}
+function aqMatchCond(c,d){
+  var v=aqVal(c.field,d),op=c.op||'',type=c.type;
+  if(v===undefined)return true; // unmapped -> don't filter
+  var blank=(v===''||v==null||(Array.isArray(v)&&!v.length));
+  if(/is blank/.test(op))return blank; if(/is not blank/.test(op))return !blank;
+  if(type==='bool'){return (String(v)==='Yes')===(/is yes/.test(op));}
+  if(type==='enum'){var arr=(c.enumVals&&c.enumVals.length)?c.enumVals:(c.val?String(c.val).split(/,\s*/):[]);var has=Array.isArray(v)?v.some(function(x){return arr.indexOf(x)>=0;}):arr.indexOf(v)>=0;return /not one of/.test(op)?!has:has;}
+  if(type==='num'||type==='cur'){if(blank)return false;var a=aqNum(v),b=aqNum(c.val);if(isNaN(b))return true;if(/greater than or equal/.test(op))return a>=b;if(/greater than/.test(op))return a>b;if(/less than or equal/.test(op))return a<=b;if(/less than/.test(op))return a<b;if(/between/.test(op))return true;if(/does not equal/.test(op))return a!==b;return a===b;}
+  if(type==='date'){if(blank)return false;var dv=String(v).slice(0,10);if(/in the last/.test(op)){var cut=aqRel(c.val);return cut?dv>=cut:true;}var dd=aqParseDate(c.val);if(!dd)return true;if(/on or after/.test(op))return dv>=dd;if(/after/.test(op))return dv>dd;if(/on or before/.test(op))return dv<=dd;if(/before/.test(op))return dv<dd;if(/does not equal/.test(op))return dv!==dd;if(/between/.test(op))return true;return dv===dd;}
+  var sv=String(v).toLowerCase(),q=String(c.val||'').trim().toLowerCase();
+  if(/does not contain/.test(op))return sv.indexOf(q)<0; if(/contains/.test(op))return sv.indexOf(q)>=0;
+  if(/begins with/.test(op))return sv.indexOf(q)===0; if(/ends with/.test(op))return q===''?true:sv.slice(-q.length)===q;
+  if(/does not equal/.test(op))return sv!==q; if(/one of/.test(op))return q.split(/[\n,;]+/).map(function(s){return s.trim();}).filter(Boolean).indexOf(sv)>=0;
+  return sv===q;
+}
+function aqMatchGroup(g,d){if(!g.items.length)return true;var fn=function(it){return it.kind==='group'?aqMatchGroup(it,d):aqMatchCond(it,d);};return g.match==='ALL'?g.items.every(fn):g.items.some(fn);}
+function aqScopeOk(d){ if(!SCOPE.deceased&&d.dead==='Yes')return false; if(!SCOPE.inactive&&d.inactive==='Yes')return false; if(!SCOPE.novalid&&!d.street)return false; return true; }
+function aqMatchCrit(crit,d){ return (!crit||!crit.items||!crit.items.length)?true:aqMatchGroup(crit,d); }
+/* resolve a saved query (or a merge definition) to a set of donor records */
+function donorsForSaved(r,_seen){
+  if(r&&r.merge){
+    _seen=_seen||{}; if(r.qid){ if(_seen[r.qid]) return []; _seen[r.qid]=1; }
+    var A=donorsForSaved(savedByRef(r.merge.a),_seen), B=donorsForSaved(savedByRef(r.merge.b),_seen);
+    return mergeSets(A,B,r.merge.op);
+  }
+  return aqData().filter(function(d){ return aqMatchCrit(r?r.crit:null,d); });
+}
+function mergeSets(a,b,op){
+  var bs=new Set(b);
+  if(op==='AND') return a.filter(function(x){return bs.has(x);});
+  if(op==='OR'){ var s=new Set(a); b.forEach(function(x){s.add(x);}); return Array.from(s); }
+  if(op==='SUB') return a.filter(function(x){return !bs.has(x);});
+  /* XOR */ var as=new Set(a); return a.filter(function(x){return !bs.has(x);}).concat(b.filter(function(x){return !as.has(x);}));
+}
+function recomputeSavedCounts(){ SAVED.forEach(function(r){ try{ r.records=donorsForSaved(r).length; }catch(e){} }); }
+function aqDonors(){
+  if(Q&&Q.merge){ return donorsForSaved({merge:Q.merge}).filter(aqScopeOk); }
+  return aqData().filter(function(d){ return aqScopeOk(d) && aqMatchGroup(Q.criteria,d); });
+}
+function realCount(){var ds=aqDonors();if(Q.entity==='Gift')return ds.reduce(function(n,d){return n+(d._giftN||0);},0);if(Q.entity==='Pledge')return ds.reduce(function(n,d){return n+(d._pledgeN||0);},0);return ds.length;}
+function aqFmt(v,type){if(v===undefined||v===''||v==null)return '—';if(type==='cur')return '$'+Math.round(aqNum(v)).toLocaleString('en-US');if(type==='date'){var s=String(v).slice(0,10);var d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}if(type==='num'){var n=aqNum(v);return isNaN(n)?String(v):n.toLocaleString('en-US');}return String(v);}
+
+function estimateGroup(g){
+  var n=g.items.length;if(!n)return 3847;
+  var vals=g.items.map(function(it){ return it.kind==='group'?estimateGroup(it):condEstimate(it); });
+  if(g.match==='ALL'){ // intersection → smallest-ish, shrink further
+    var m=Math.min.apply(null,vals); return Math.max(1,Math.round(m*0.72));
+  } else { // ANY → union, grow
+    var s=vals.reduce(function(a,b){return a+b;},0); return Math.min(3847,Math.round(s*0.8));
+  }
+}
+function condEstimate(it){
+  var base=3847; var op=it.op||'';
+  if(/blank|is no|does not|not one of/.test(op)) return Math.round(base*0.35);
+  if(/greater|after|on or after/.test(op)) return Math.round(base*0.28);
+  if(/less|before|on or before/.test(op)) return Math.round(base*0.3);
+  if(/in the last/.test(op)) return Math.round(base*0.22);
+  if(/equals|is yes|one of|begins|ends|contains/.test(op)) return Math.round(base*0.18);
+  if(/between/.test(op)) return Math.round(base*0.15);
+  return Math.round(base*0.4);
+}
+function updEstimate(){
+  var est = realCount();   // real count from the seeded dataset
+  el('estNum').textContent=est.toLocaleString();
+  el('estSentence').innerHTML=sentence();
+  var isAll=!Q.merge && !countConds(Q.criteria);
+  var bar=el('estBar'); if(bar) bar.classList.toggle('is-all',isAll);
+  var ef=el('efCount'); if(ef) ef.textContent=est.toLocaleString();
+  Q._est=est;
+}
+var MERGE_VERB={AND:'in both',OR:'in either',XOR:'in only one of',SUB:'in the first but not the second'};
+function sentence(){
+  if(Q.merge){
+    var sa=savedByRef(Q.merge.a), sb=savedByRef(Q.merge.b); var na=sa?sa.name:'Query 1', nb=sb?sb.name:'Query 2';
+    return 'Donors '+MERGE_VERB[Q.merge.op]+' <b>'+esc(na)+'</b> '+MERGE_SYM[Q.merge.op]+' <b>'+esc(nb)+'</b>.';
+  }
+  var ent=CATALOG[Q.entity].label.toLowerCase();
+  if(!countConds(Q.criteria)) return (_curTab==='criteria')
+    ? 'All <b>'+esc(ent)+'</b> records — add conditions on the left to narrow this down.'
+    : 'All <b>'+esc(ent)+'</b> records <span class="est-sub">· unfiltered</span>';
+  return '<b>'+esc(CATALOG[Q.entity].label)+'s</b> where '+groupSentence(Q.criteria,true)+'.';
+}
+function groupSentence(g,top){
+  var parts=g.items.map(function(it){ return it.kind==='group'?('('+groupSentence(it)+')'):condSentence(it); });
+  if(!parts.length) return 'any record';
+  var joiner=g.match==='ALL'?' and ':' or ';
+  return parts.join(joiner);
+}
+function condSentence(it){
+  var f='<b>'+esc(it.field)+'</b>';
+  if(it.type==='bool') return f+' '+esc(it.op);
+  var v=(it.enumVals&&it.enumVals.length)?it.enumVals.join(' / '):(it.val||'…');
+  return f+' '+esc(it.op)+' '+esc(v);
+}
+
+/* ---------- output ---------- */
+function pickOutputField(elm){
+  var field=elm.dataset.field,type=elm.dataset.type,path=elm.dataset.path;
+  if(Q.columns.some(function(c){return c.field===field&&c.path===path;})){toast('That column is already in the output.');return;}
+  Q.columns.push(col(field,type,path));renderColumns();toast('✓ '+field+' added as a column');
+}
+function renderColumns(){
+  el('colCnt').textContent=Q.columns.length+' column'+(Q.columns.length===1?'':'s');
+  var efc=el('efCols'); if(efc) efc.textContent=Q.columns.length;
+  var efc=el('efCols'); if(efc) efc.textContent=Q.columns.length;
+  var b=el('colList');
+  if(!Q.columns.length){b.innerHTML='<div class="crit-empty">No output columns yet.<br>Click fields on the left to choose exactly what the report/export shows.</div>';return;}
+  b.innerHTML=Q.columns.map(function(c,i){
+    return '<div class="col-item" draggable="true" data-i="'+i+'"><span class="drag" title="Drag to reorder">⠿</span><div style="flex:1;min-width:0"><div class="cname">'+esc(c.field)+'</div><div class="cpath">'+esc(c.path)+'</div></div>'
+      +'<button class="ic-btn" onclick="moveCol('+i+',-1)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 11V3M3.5 6.5L7 3l3.5 3.5"/></svg></button>'
+      +'<button class="ic-btn" onclick="moveCol('+i+',1)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3v8M3.5 7.5L7 11l3.5-3.5"/></svg></button>'
+      +'<button class="ic-btn" onclick="delCol('+i+')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div>';
+  }).join('');
+  makeSortable(b,Q.columns,function(){renderColumns();renderSort();});
+}
+function makeSortable(container,arr,rerender){
+  if(!container)return; var from=null;
+  container.querySelectorAll('[draggable="true"]').forEach(function(it){
+    it.addEventListener('dragstart',function(e){from=+it.dataset.i;it.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',from);}catch(x){}});
+    it.addEventListener('dragend',function(){it.classList.remove('dragging');container.querySelectorAll('.drop-above,.drop-below').forEach(function(n){n.classList.remove('drop-above','drop-below');});});
+    it.addEventListener('dragover',function(e){e.preventDefault();var r=it.getBoundingClientRect();var below=(e.clientY-r.top)>r.height/2;it.classList.toggle('drop-below',below);it.classList.toggle('drop-above',!below);});
+    it.addEventListener('dragleave',function(){it.classList.remove('drop-above','drop-below');});
+    it.addEventListener('drop',function(e){e.preventDefault();var to=+it.dataset.i;var r=it.getBoundingClientRect();var below=(e.clientY-r.top)>r.height/2;if(below)to++;if(from==null)return;var moved=arr.splice(from,1)[0];if(from<to)to--;arr.splice(to,0,moved);from=null;rerender();});
+  });
+}
+function makeSortable(container,arr,rerender){
+  if(!container)return; var from=null;
+  container.querySelectorAll('[draggable="true"]').forEach(function(it){
+    it.addEventListener('dragstart',function(e){from=+it.dataset.i;it.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',from);}catch(x){}});
+    it.addEventListener('dragend',function(){it.classList.remove('dragging');container.querySelectorAll('.drop-above,.drop-below').forEach(function(n){n.classList.remove('drop-above','drop-below');});});
+    it.addEventListener('dragover',function(e){e.preventDefault();var r=it.getBoundingClientRect();var below=(e.clientY-r.top)>r.height/2;it.classList.toggle('drop-below',below);it.classList.toggle('drop-above',!below);});
+    it.addEventListener('dragleave',function(){it.classList.remove('drop-above','drop-below');});
+    it.addEventListener('drop',function(e){e.preventDefault();var to=+it.dataset.i;var r=it.getBoundingClientRect();var below=(e.clientY-r.top)>r.height/2;if(below)to++;if(from==null)return;var moved=arr.splice(from,1)[0];if(from<to)to--;arr.splice(to,0,moved);from=null;rerender();});
+  });
+}
+function moveCol(i,d){var j=i+d;if(j<0||j>=Q.columns.length)return;var t=Q.columns[i];Q.columns[i]=Q.columns[j];Q.columns[j]=t;renderColumns();renderSort();}
+function delCol(i){Q.columns.splice(i,1);renderColumns();renderSort();}
+
+/* ---------- sort ---------- */
+function renderSort(){
+  var b=el('sortList');
+  if(!Q.columns.length){b.innerHTML='<div class="hint">Add output columns first — then choose how to sort them here.</div>';return;}
+  if(!Q.sort.length)Q.sort=[{field:Q.columns[0].field,dir:'Ascending'}];
+  Q.sort=Q.sort.filter(function(s){return Q.columns.some(function(c){return c.field===s.field;});});
+  var opts=Q.columns.map(function(c){return c.field;});
+  b.innerHTML='<div class="hint" style="padding:0 0 10px">Rows are ordered by these fields, top to bottom.</div>'
+    +Q.sort.map(function(s,i){return '<div class="srow" draggable="true" data-i="'+i+'"><span class="sdrag" title="Drag to reorder">⠿</span><span class="snum">'+(i+1)+'</span>'
+      +'<select class="q-select" style="flex:1" onchange="Q.sort['+i+'].field=this.value">'+opts.map(function(c){return '<option '+(c===s.field?'selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'
+      +'<div class="seg-dir">'
+      +'<button class="'+(s.dir==='Ascending'?'on':'')+'" onclick="Q.sort['+i+'].dir=\'Ascending\';renderSort()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9l3 3 3-3M7 12V2"/></svg>A–Z</button>'
+      +'<button class="'+(s.dir==='Descending'?'on':'')+'" onclick="Q.sort['+i+'].dir=\'Descending\';renderSort()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 5l3-3 3 3M7 2v10"/></svg>Z–A</button>'
+      +'</div>'
+      +(Q.sort.length>1?'<button class="ic-btn" title="Remove" onclick="Q.sort.splice('+i+',1);renderSort()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>':'<span style="width:26px"></span>')
+      +'</div>';}).join('')
+    +'<button class="btn btn-secondary" style="margin-top:4px" onclick="addSortField()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg> Add sort field</button>';
+  makeSortable(b,Q.sort,renderSort);
+  makeSortable(b,Q.sort,renderSort);
+}
+
+/* ---------- results ---------- */
+var SAMPLE={text:['Margaret O\'Brien','Robert & Susan Lin','The Delaney Foundation','James Sullivan','Patricia Novak','St. Mary Parish','David Huang','Claire Obando'],id:['1042','20871','339','10456','78012','5521','66190','4408'],cur:['$5,000','$52,310','$1,200','$250','$18,750','$40,000','$95','$3,400'],num:['12','3','27','1','8','45','0','19'],date:['14/03/2026','02/11/2025','19/08/2026','30/01/2026','06/06/2026','21/12/2025','11/09/2026','03/04/2026'],bool:['Yes','No','Yes','No','Yes','Yes','No','Yes'],enum:['Major','Recurring','Cultivation','Active','Catholic','Monthly','Attended','Solicitation']};
+function collectCondFields(g,acc){acc=acc||[];g.items.forEach(function(it){if(it.kind==='group')collectCondFields(it,acc);else if(!acc.some(function(x){return x.field===it.field&&x.path===it.path;}))acc.push(col(it.field,it.type,it.path));});return acc;}
+function defaultEntityCols(){
+  var root=CATALOG[Q.entity].root, pool=[];
+  for(var i=0;i<root.length;i++){ var grp=root[i]; if(grp.node==='group'&&!grp.linked){ (grp.children||[]).forEach(function(f){ if(f.node==='field') pool.push(col(f.l,f.t,CATALOG[Q.entity].label+' › '+grp.l)); }); } }
+  // prefer a human label + an id/amount/date, then fill
+  var priority=['Name','Gift Amount','Pledge Amount','Campaign Name','Fund Name','Appeal Name','Event Name','Subject','Related Name','Constituent ID','Gift Date','Event Date'];
+  var out=[];
+  priority.forEach(function(p){ var m=pool.find(function(c){return c.field===p;}); if(m && out.length<3 && !out.includes(m)) out.push(m); });
+  pool.forEach(function(c){ if(out.length<3 && !out.includes(c)) out.push(c); });
+  return out.length?out:[col('Name','text',CATALOG[Q.entity].label)];
+}
+function resultColumns(){
+  if(Q.columns.length) return {cols:Q.columns, from:'output'};
+  var cf=collectCondFields(Q.criteria);
+  if(cf.length) return {cols:cf, from:'criteria'};
+  return {cols:defaultEntityCols(), from:'default'};
+}
+function runQuery(){
+  var rc=resultColumns(), cols=rc.cols;
+  var est=realCount();
+  el('resCount').textContent=est.toLocaleString()+' records';
+  var note = rc.from==='output' ? cols.length+' columns'
+           : rc.from==='criteria' ? cols.length+' columns from your conditions · add Output columns to customize'
+           : cols.length+' default columns · choose fields in Output to customize';
+  el('resCols').innerHTML=esc(note);
+  var head='<thead><tr>'+cols.map(function(c){return '<th>'+esc(c.field)+'</th>';}).join('')+'</tr></thead>';
+  var ds=aqDonors().slice(0,10);
+  var rows;
+  if(!ds.length){ rows='<tr><td colspan="'+cols.length+'" style="text-align:center;color:#94A3B8;padding:22px">No records match these conditions. Loosen a value or remove a condition.</td></tr>'; }
+  else { rows=ds.map(function(d){ return '<tr>'+cols.map(function(c){ var v=aqVal(c.field,d); return '<td>'+esc(aqFmt(v,c.type))+'</td>'; }).join('')+'</tr>'; }).join(''); }
+  el('resTbl').innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+
+/* ---------- SAVE (closes the loop) ---------- */
+/* sensible default output columns so a query never saves with nothing to show */
+function defaultColumns(){
+  var e=Q.entity;
+  if(e==='Gift'||e==='Pledge') return [col('Name','text','Constituent'),col('Gift Amount','cur','Gift'),col('Gift Date','date','Gift')];
+  return [col('Name','text','Constituent'),col('Constituent ID','id','Constituent'),col('Total Giving','cur','Constituent › Summary Information')];
+}
+function openSave(){
+  updEstimate();
+  // Light guard: never let a query be saved with no columns to display.
+  var autoCols=false;
+  if(!Q.columns || !Q.columns.length){ Q.columns=defaultColumns(); autoCols=true; renderColumns(); }
+  var noConds=!Q.merge && !countConds(Q.criteria);
+  var catOpts=CATS.map(function(c){return '<option>'+c+'</option>';}).join('');
+  var chev='<svg class="dchev" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3l4 4-4 4"/></svg>';
+  var guardNote=''
+    +(autoCols?'<div class="save-note"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 5.5v3.5M8 11h.01"/><circle cx="8" cy="8" r="6.5"/></svg><span>You hadn’t picked any output columns, so we added <b>'+Q.columns.length+' defaults</b> ('+Q.columns.map(function(c){return c.field;}).join(', ')+'). Change them on the <b>Output</b> tab.</span></div>':'')
+    +(noConds?'<div class="save-note warn"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1.5L15 14H1z"/><path d="M8 6.5v3.5M8 12h.01"/></svg><span>No conditions set — this will match <b>all '+(Q._est||0).toLocaleString()+'</b> '+CATALOG[Q.entity].label.toLowerCase()+' records. Add conditions on the <b>Criteria</b> tab to narrow it.</span></div>':'');
+  modalShell('Save query',
+    guardNote
+    +'<div class="save-summary"><span class="ss-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4"/></svg></span><div>This query matches <b>~'+(Q._est||0).toLocaleString()+'</b> '+CATALOG[Q.entity].label.toLowerCase()+' records across <b>'+(Q.columns.length||0)+'</b> output column'+((Q.columns.length===1)?'':'s')+'.</div></div>'
+    +'<div class="mf"><label>Name <span class="req">*</span></label><input id="svName" value="'+esc(Q.name)+'" placeholder="Name this query…"></div>'
+    +'<div style="display:flex;gap:12px"><div class="mf" style="flex:1"><label>Category</label><select id="svCat">'+catOpts+'</select></div>'
+    +'<div class="mf" style="flex:1"><label>Format</label><select id="svFmt"><option '+(Q.format==='Dynamic'?'selected':'')+'>Dynamic</option><option '+(Q.format==='Static'?'selected':'')+'>Static</option></select></div></div>'
+    +'<div class="mf" style="margin-bottom:4px"><label>Then…</label><div class="do-list">'
+    +'<div class="do-opt primary" onclick="doSave(\'library\')"><div class="di blue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11"/></svg></div><div class="dtext"><div class="dn">Save to library <span class="do-rec">Recommended</span></div><div class="dd">Keep it for reuse — find it anytime under Advanced Query.</div></div>'+chev+'</div>'
+    +'<div class="do-opt" onclick="doSave(\'report\')"><div class="di purple"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 13V7M7 13V3M11 13V9"/></svg></div><div class="dtext"><div class="dn">Save &amp; use as a report</div><div class="dd">Open these '+(Q.columns.length||0)+' columns as a formatted, shareable report.</div></div>'+chev+'</div>'
+    +'<div class="do-opt" onclick="doSave(\'export\')"><div class="di green"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2.5v7M5 7l3 3 3-3M3 13h10"/></svg></div><div class="dtext"><div class="dn">Save &amp; export now</div><div class="dd">Download to Excel using your Output + Sort settings.</div></div>'+chev+'</div>'
+    +'<div class="do-opt" onclick="doSave(\'schedule\')"><div class="di amber"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="9" r="5"/><path d="M8 6.5V9l1.8 1M6 1.5h4"/></svg></div><div class="dtext"><div class="dn">Save &amp; schedule</div><div class="dd">Re-run automatically and deliver on a cadence.</div></div>'+chev+'</div>'
+    +'</div></div>',
+    '<button class="btn btn-ghost" onclick="closeModal()" style="margin-left:auto">Cancel</button>');
+}
+function doSave(mode){
+  var nm=(el('svName').value||'').trim();
+  if(!nm){ modalError('Give your query a name before saving.'); markInvalid('svName'); return; }
+  Q.name=nm;Q.format=el('svFmt').value;var cat=el('svCat').value;
+  var rec=(typeof realCount==='function')?realCount():(Q._est||(countConds(Q.criteria)?estimateGroup(Q.criteria):3847));
+  var _ma=Q.merge?savedByRef(Q.merge.a):null,_mb=Q.merge?savedByRef(Q.merge.b):null;
+  var descTxt=Q.merge?('Merge: '+(_ma?_ma.name:'Q1')+' '+MERGE_SYM[Q.merge.op]+' '+(_mb?_mb.name:'Q2')):(countConds(Q.criteria)+' condition(s), '+Q.columns.length+' column(s)');
+  if(Q.savedIndex>=0){var s=SAVED[Q.savedIndex];s.name=Q.name;s.format=Q.format;s.cat=cat;s.records=rec;s.lastRun='Just now';s.desc=descTxt;s.cols=Q.columns.slice();if(Q.merge){s.merge=Q.merge;s.merged=true;s.crit=null;}else{s.crit=Q.criteria;s.merge=null;s.merged=false;}}
+  else{var ns={qid:newQid(),name:Q.name,type:CATALOG[Q.entity].label,layout:Q.layout,desc:descTxt,format:Q.format,created:'22/12/2026',lastRun:'Just now',by:'Sarah Reynolds',records:rec,cat:cat,fav:false,recent:true,merged:!!Q.merge,cols:Q.columns.slice()};if(Q.merge){ns.merge=Q.merge;}else{ns.crit=Q.criteria;}SAVED.unshift(ns);Q.savedIndex=0;Q.isNew=false;}
+  closeModal();
+  var msg={library:'✓ Saved to the library',report:'✓ Saved — opening as a report…',export:'✓ Saved — exporting '+(Q.columns.length||2)+' columns to Excel…',schedule:'✓ Saved — set up a schedule in Queue & schedule…'}[mode];
+  toast(msg); backToLibrary();
+}
+
+/* ---------- toast ---------- */
+var _tt;function toast(m){var t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('show');},2600);}
+
+/* init */
+try{ aqData(); recomputeSavedCounts(); }catch(e){}
+initFilters();renderLibrary();
+</script>
+<script id="nav-active-sync">(function(){
+if(window.__atlasNavUni)return;window.__atlasNavUni=true;
+var CARET='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2l3 3-3 3"/></svg>';
+function css(){if(document.getElementById('nav-uni-css'))return;var s=document.createElement('style');s.id='nav-uni-css';s.textContent='.nav-caret{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;opacity:.55;transition:transform .18s,opacity .15s,background .15s;flex-shrink:0;cursor:pointer}.nav-caret:hover{opacity:1;background:rgba(255,255,255,.12)}.nav-caret svg{width:9px;height:9px}.nav-item.nav-open .nav-caret{transform:rotate(90deg)}.nav-item .nav-badge+.nav-caret{margin-left:8px}.nav-subwrap{overflow:hidden}';(document.head||document.body).appendChild(s);}
+function pop(h){return (h||'').split(/[?#]/)[0].toLowerCase().split('/').pop();}
+function run(){try{
+css();
+var cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+var inReports=/^atlas-(reports|report-|advanced-query|pledge-reports|tribute-report|campaign-report)/.test(cur);
+document.querySelectorAll('.nav-item.active').forEach(function(a){a.classList.remove('active');});
+var matches=[].slice.call(document.querySelectorAll('.nav-item[href]')).filter(function(a){return pop(a.getAttribute('href'))===cur;});
+if(matches.length){var pick=matches.filter(function(a){return a.closest('.nav-subwrap');})[0]||matches[0];pick.classList.add('active');}
+else if(inReports){var sr=document.querySelector('.nav-subwrap .nav-item[href="atlas-reports.html"]');if(sr)sr.classList.add('active');}
+document.querySelectorAll('.nav-subwrap').forEach(function(sw){
+var parent=sw.previousElementSibling;
+if(!parent||!parent.classList||!parent.classList.contains('nav-item'))return;
+var links=[].slice.call(sw.querySelectorAll('.nav-item[href]'));if(parent.getAttribute('href'))links.push(parent);
+var belongs=links.some(function(a){return pop(a.getAttribute('href'))===cur;});
+if(sw.querySelector('.nav-item[href="atlas-advanced-query.html"]')&&inReports)belongs=true;
+if(!parent.querySelector('.nav-caret')){var car=document.createElement('span');car.className='nav-caret';car.setAttribute('aria-label','Toggle submenu');car.innerHTML=CARET;parent.appendChild(car);car.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var open=(sw.style.display==='none');sw.style.display=open?'':'none';parent.classList.toggle('nav-open',open);});}
+sw.style.display=belongs?'':'none';parent.classList.toggle('nav-open',belongs);
+});
+}catch(e){}}
+if(document.readyState!=="loading")run();else document.addEventListener('DOMContentLoaded',run);
+setTimeout(run,300);
+})();</script>
+</body>
+</html>
