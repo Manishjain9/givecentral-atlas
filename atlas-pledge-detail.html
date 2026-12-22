@@ -579,6 +579,10 @@ body {
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 3h11M1.5 7h7M1.5 11h5"/></svg>
         Reports
       </a>
+      <div class="nav-subwrap" style="margin:2px 0 4px 20px;border-left:1.5px solid rgba(255,255,255,.12)">
+        <a class="nav-item" href="atlas-reports.html" style="padding-left:14px;font-size:11.5px;margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 3.5h10M2 7h10M2 10.5h10"/></svg>Standard reports</a>
+        <a class="nav-item" href="atlas-advanced-query.html" style="padding-left:14px;font-size:11.5px;margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="7" cy="3.5" rx="5" ry="2"/><path d="M2 3.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7M2 7c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Advanced Query</a>
+      </div>
     </div>
 
     <div class="nav-group" style="margin-top:8px">
@@ -1817,59 +1821,34 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeWrit
 .nav-item .nav-badge + .nav-caret{ margin-left:8px; }
 .nav-subwrap{ overflow:hidden; }
 </style>
-<script id="atlas-navcollapse-js">
-(function(){
-  if (window.__atlasNavCollapse) return; window.__atlasNavCollapse = true;
-  var CARET = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2l3 3-3 3"/></svg>';
-
-  function setup(link){
-    // collect submenu: a following .nav-subwrap, or loose Appeals/Funds nav-items (portal)
-    var wrap=null, subs=[], next=link.nextElementSibling;
-    if(next && next.classList && next.classList.contains('nav-subwrap')) wrap=next;
-    else {
-      var n=next;
-      while(n && n.classList && n.classList.contains('nav-item') && /atlas-(appeals|funds)\.html$/.test(n.getAttribute('href')||'')){ subs.push(n); n=n.nextElementSibling; }
-    }
-    if(!wrap && !subs.length) return;
-
-    var childActive = wrap ? !!wrap.querySelector('.nav-item.active') : subs.some(function(s){return s.classList.contains('active');});
-    var expanded = link.classList.contains('active') || childActive;
-
-    if(!link.querySelector('.nav-caret')){
-      var car=document.createElement('span'); car.className='nav-caret'; car.setAttribute('aria-label','Toggle submenu'); car.innerHTML=CARET;
-      link.appendChild(car);
-    }
-    var caret=link.querySelector('.nav-caret');
-    function apply(){
-      if(wrap) wrap.style.display = expanded?'':'none';
-      else subs.forEach(function(s){ s.style.display = expanded?'':'none'; });
-      link.classList.toggle('nav-open', expanded);
-      link.setAttribute('aria-expanded', expanded?'true':'false');
-    }
-    apply();
-    caret.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); expanded=!expanded; apply(); });
-  }
-
-  function scan(){
-    var links=document.querySelectorAll('.nav-item[href="atlas-campaign-dashboard.html"]:not([data-navcol]), a.nav-item[href="atlas-gifts-pledges.html"]:not([data-navcol])');
-    for(var i=0;i<links.length;i++){ links[i].setAttribute('data-navcol','1'); setup(links[i]); }
-  }
-  function boot(){
-    scan();
-    // portal renders its sidebar via JS — watch for it to appear
-    var host=document.querySelector('.sidebar, #nav') || document.body;
-    try{
-      var mo=new MutationObserver(function(){ scan(); });
-      mo.observe(host, {childList:true, subtree:true});
-      setTimeout(function(){ mo.disconnect(); }, 4000);
-    }catch(e){}
-    var tries=0, t=setInterval(function(){ scan(); if(++tries>12) clearInterval(t); }, 120);
-  }
-  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
-})();
-</script>
+<script id="atlas-navcollapse-js"></script>
 <!-- /ATLAS-NAVCOLLAPSE -->
-<script id="nav-active-sync">(function(){function run(){try{var cur=(location.pathname.split("/").pop()||"index.html").toLowerCase();document.querySelectorAll(".nav-item[href]").forEach(function(a){var h=(a.getAttribute("href")||"").split(/[?#]/)[0].toLowerCase().split("/").pop();if(h&&h===cur)a.classList.add("active");});}catch(e){}}if(document.readyState!=="loading")run();else document.addEventListener("DOMContentLoaded",run);})();</script>
+<script id="nav-active-sync">(function(){
+if(window.__atlasNavUni)return;window.__atlasNavUni=true;
+var CARET='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2l3 3-3 3"/></svg>';
+function css(){if(document.getElementById('nav-uni-css'))return;var s=document.createElement('style');s.id='nav-uni-css';s.textContent='.nav-caret{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;opacity:.55;transition:transform .18s,opacity .15s,background .15s;flex-shrink:0;cursor:pointer}.nav-caret:hover{opacity:1;background:rgba(255,255,255,.12)}.nav-caret svg{width:9px;height:9px}.nav-item.nav-open .nav-caret{transform:rotate(90deg)}.nav-item .nav-badge+.nav-caret{margin-left:8px}.nav-subwrap{overflow:hidden}';(document.head||document.body).appendChild(s);}
+function pop(h){return (h||'').split(/[?#]/)[0].toLowerCase().split('/').pop();}
+function run(){try{
+css();
+var cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+var inReports=/^atlas-(reports|report-|advanced-query|pledge-reports|tribute-report|campaign-report)/.test(cur);
+document.querySelectorAll('.nav-item.active').forEach(function(a){a.classList.remove('active');});
+var matches=[].slice.call(document.querySelectorAll('.nav-item[href]')).filter(function(a){return pop(a.getAttribute('href'))===cur;});
+if(matches.length){var pick=matches.filter(function(a){return a.closest('.nav-subwrap');})[0]||matches[0];pick.classList.add('active');}
+else if(inReports){var sr=document.querySelector('.nav-subwrap .nav-item[href="atlas-reports.html"]');if(sr)sr.classList.add('active');}
+document.querySelectorAll('.nav-subwrap').forEach(function(sw){
+var parent=sw.previousElementSibling;
+if(!parent||!parent.classList||!parent.classList.contains('nav-item'))return;
+var links=[].slice.call(sw.querySelectorAll('.nav-item[href]'));if(parent.getAttribute('href'))links.push(parent);
+var belongs=links.some(function(a){return pop(a.getAttribute('href'))===cur;});
+if(sw.querySelector('.nav-item[href="atlas-advanced-query.html"]')&&inReports)belongs=true;
+if(!parent.querySelector('.nav-caret')){var car=document.createElement('span');car.className='nav-caret';car.setAttribute('aria-label','Toggle submenu');car.innerHTML=CARET;parent.appendChild(car);car.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var open=(sw.style.display==='none');sw.style.display=open?'':'none';parent.classList.toggle('nav-open',open);});}
+sw.style.display=belongs?'':'none';parent.classList.toggle('nav-open',belongs);
+});
+}catch(e){}}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
+setTimeout(run,300);
+})();</script>
 
 <script src="atlas-notify.js"></script>
 
