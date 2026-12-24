@@ -244,6 +244,8 @@ a{color:inherit;text-decoration:none;}
 .tfield:hover{background:var(--blue-pale);color:var(--blue);}
 .tfield .fpin{margin-left:auto;color:#CBD5E1;opacity:0;font-size:12px;}
 .tfield:hover .fpin{opacity:1;}
+.tfield .frestrict{margin-left:8px;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:5px;padding:1px 5px;flex-shrink:0;}
+.tfield .frestrict+.fpin{margin-left:8px;}
 .tfield .fpin.on{color:#F59E0B;opacity:1;}
 .tchildren{margin-left:14px;border-left:1px solid var(--border-soft);padding-left:4px;}
 .kind{width:17px;height:17px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;}
@@ -382,6 +384,25 @@ a{color:inherit;text-decoration:none;}
 .enum-box label:hover{background:var(--blue-pale);}
 .enum-box input[type=checkbox]{width:16px;height:16px;flex:0 0 auto;accent-color:var(--blue);cursor:pointer;margin:0;padding:0;}
 .enum-hint{font-size:11.5px;color:var(--text-3);margin-top:6px;}
+/* operator-adaptive value controls */
+.enum-tools{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.enum-search{flex:1;height:34px;padding:0 11px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:13px;}
+.enum-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
+.enum-actions{display:flex;gap:10px;flex-shrink:0;}
+.enum-actions a{font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;}
+.enum-actions a:hover{text-decoration:underline;}
+.cm-inline{display:flex;align-items:center;gap:9px;}
+.cm-date,.cm-num,.cm-unit{height:40px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:13.5px;color:var(--navy);padding:0 12px;}
+.cm-date{flex:1;min-width:0;}
+.cm-num{flex:1;min-width:0;text-align:left;}
+.cm-unit{flex:0 0 118px;cursor:pointer;background:#fff;}
+.cm-date:focus,.cm-num:focus,.cm-unit:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
+.cm-sep{font-size:12.5px;color:var(--text-3);font-weight:600;flex-shrink:0;}
+.cm-field{display:flex;align-items:center;gap:8px;}
+.cm-pre{font-size:14px;font-weight:600;color:var(--text-3);flex-shrink:0;}
+.cm-field .cm-num{flex:1;}
+.cm-area{width:100%;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:13.5px;color:var(--navy);padding:10px 12px;resize:vertical;line-height:1.5;}
+.cm-area:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
 /* searchable query combobox */
 .qcombo{position:relative;}
 .qcombo .qc-input{position:relative;}
@@ -528,12 +549,13 @@ a{color:inherit;text-decoration:none;}
           <span class="fpill gold" id="fp-fav" onclick="toggleFilt('fav')"><svg viewBox="0 0 14 14" fill="currentColor" stroke="none"><path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6z"/></svg> Favourites <span class="fp-count" id="fc-fav"></span></span>
           <span class="fpill" id="fp-recent" onclick="toggleFilt('recent')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5.2"/><path d="M7 4v3.2l2.1 1.3"/></svg> Recent <span class="fp-count" id="fc-recent"></span></span>
           <span class="fpill" id="fp-merged" onclick="toggleFilt('merged')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="7" r="3"/><circle cx="9" cy="7" r="3"/></svg> Merged <span class="fp-count" id="fc-merged"></span></span>
+          <span class="fpill" id="fp-arch" onclick="toggleFilt('arch')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3h10.4v2.4H1.8zM2.9 5.4h8.2V12H2.9zM5.5 7.6h3"/></svg> Archived <span class="fp-count" id="fc-arch"></span></span>
         </div>
         <div class="active-bar" id="activeBar"></div>
         <div class="bulkbar" id="bulkbar">
           <span id="bulkCount">0 selected</span>
           <button class="btn btn-primary btn-sm" id="mergeBtn" onclick="mergeSelected()"><svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="1.6"><circle cx="5" cy="7" r="3.2"/><circle cx="9" cy="7" r="3.2"/></svg> Merge selected</button>
-          <button class="btn btn-secondary btn-sm" onclick="toast('Deleted selected queries.');clearSel()">Delete</button>
+          <button class="btn btn-secondary btn-sm" id="archBtn" onclick="archiveSelected()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3.5h10.4v2.3H1.8zM2.8 5.8h8.4V12H2.8zM5.5 8h3"/></svg> <span id="archBtnLbl">Archive</span></button>
           <button class="btn btn-ghost btn-sm" onclick="clearSel()" style="margin-left:auto">Clear</button>
         </div>
         <div style="overflow-x:auto">
@@ -705,15 +727,53 @@ var OPS={
   enum:['one of','not one of','is blank','is not blank'],
   id  :['equals','does not equal','one of','is blank','is not blank']
 };
+/* Atlas staff/users — used for "…By", "Assigned to", "Author" fields (role shown for context) */
+var ATLAS_USERS=['Sarah Reynolds — Development Director','Bridget McCarthy — Gift Officer','Julia Kelleher — Gift Officer','Michael Torres — Gift Officer','Gabriela Garcia — Data Manager','Deb Sullivan — Database Administrator','System / Integration'];
+/* fundraisers only (matches the seeded Prospect Manager / Assigned officer values) */
+var ATLAS_OFFICERS=['Sarah Reynolds','Bridget McCarthy','Julia Kelleher'];
 var ENUMS={
-  Gender:['Male','Female','Non-binary','Unknown'],'Marital Status':['Single','Married','Widowed','Divorced','Separated'],
-  Religion:['Catholic','Christian (other)','Jewish','None','Other'],Stage:['Identification','Qualification','Cultivation','Solicitation','Stewardship'],
+  /* ---- corrected to match the seeded dataset exactly ---- */
+  Gender:['Female','Male','Not recorded'], Sex:['Female','Male','Not recorded'],
+  'Marital Status':['Married','Single','Widowed','Divorced'],
+  Stage:['Identification','Cultivation','Solicitation','Stewardship'],
+  Parish:["St. Mary's Cathedral","St. Joseph's","Holy Cross","St. Catherine of Siena","Blessed Trinity","St. Anthony's","Holy Family","San Juan Diego"],
+  Constituency:['Parishioner','Alumni','Board','Volunteer','Staff','Clergy','Foundation','Business'],
+  Industry:['Accounting','Construction','Education','Finance','Health care','Law','Retail'],
+  Income:['Under $20,000','$20,000 to $49,999','$50,000 to $99,999','$100,000 to $249,999','$250,000 and over'],
+  'Prospect Manager':ATLAS_OFFICERS,
+  /* ---- fund accounting pickers (diocesan) ---- */
+  Fund:['Annual Diocesan Appeal','Capital Campaign','Cathedral Restoration','Catholic Schools Fund','Seminarian Education','Parish Operating','Charities & Outreach','Building & Maintenance','Endowment','Unrestricted'],
+  'Fund Name':['Annual Diocesan Appeal','Capital Campaign','Cathedral Restoration','Catholic Schools Fund','Seminarian Education','Parish Operating','Charities & Outreach','Building & Maintenance','Endowment','Unrestricted'],
+  'First Gift Fund':['Annual Diocesan Appeal','Capital Campaign','Cathedral Restoration','Catholic Schools Fund','Seminarian Education','Parish Operating','Charities & Outreach','Building & Maintenance','Endowment','Unrestricted'],
+  'Last Gift Fund':['Annual Diocesan Appeal','Capital Campaign','Cathedral Restoration','Catholic Schools Fund','Seminarian Education','Parish Operating','Charities & Outreach','Building & Maintenance','Endowment','Unrestricted'],
+  'Largest Gift Fund':['Annual Diocesan Appeal','Capital Campaign','Cathedral Restoration','Catholic Schools Fund','Seminarian Education','Parish Operating','Charities & Outreach','Building & Maintenance','Endowment','Unrestricted'],
+  Campaign:['Annual Diocesan Appeal 2026','Capital Campaign — Phase II','Cathedral Restoration','Catholic Schools','Seminarian Education','Christmas Appeal','Easter Appeal','Planned Giving'],
+  'Campaign Name':['Annual Diocesan Appeal 2026','Capital Campaign — Phase II','Cathedral Restoration','Catholic Schools','Seminarian Education','Christmas Appeal','Easter Appeal','Planned Giving'],
+  'First Gift Campaign':['Annual Diocesan Appeal 2026','Capital Campaign — Phase II','Cathedral Restoration','Catholic Schools','Seminarian Education','Christmas Appeal','Easter Appeal','Planned Giving'],
+  Appeal:['ADA 2026-2027','Bishop\u2019s Annual Appeal','Christmas 2026','Easter 2026','Year-End 2026','Capital Phase II','Parish Direct Mail','Online Giving Day'],
+  'Appeal Name':['ADA 2026-2027','Bishop\u2019s Annual Appeal','Christmas 2026','Easter 2026','Year-End 2026','Capital Phase II','Parish Direct Mail','Online Giving Day'],
+  State:['NY','VT','MA','FL','NJ','CT','PA','NH','ME','RI','Other'],
+  Country:['United States','Canada','Ireland','Italy','Mexico','Other'],
+  /* ---- corrected action/addressee vocabularies ---- */
+  'Action Status':['Open','In progress','Completed','Cancelled','Overdue'],
+  'Addressee Type':['Primary','Spouse','Head of household','Formal','Informal','Joint'],
+  /* ---- role/user pickers ---- */
+  'Added By':ATLAS_USERS,'Last Changed By':ATLAS_USERS,'Integration Last Changed By':ATLAS_USERS,'Author':ATLAS_USERS,'Assigned To':ATLAS_USERS,'Logged By':ATLAS_USERS,'Assigned Officer':ATLAS_OFFICERS,
+  /* ---- backfilled empty enums (reuse where a sibling list already exists) ---- */
+  'First Action Type':['Call','Email','Meeting','Mailing','Task','Visit'],'Last Action Type':['Call','Email','Meeting','Mailing','Task','Visit'],
+  'Registration Status':['Registered','Attended','No-show','Cancelled','Waitlist'],
+  'Receipt Type':['Full receipt','Gift-in-kind','Quid pro quo','No receipt'],'Soft Credit Type':['Spouse','Household','Foundation','Matching','Tribute'],
+  'Match Status':['Not submitted','Submitted','Approved','Paid','Declined'],'Delivery Status':['Delivered','Opened','Bounced','Unsubscribed','Failed'],
+  'Alias Type':['Nickname','Maiden name','Former name','AKA','Abbreviation'],'Reciprocal Type':['Spouse','Child','Parent','Sibling','Employer','Employee','Friend','Advisor'],
+  Response:['No response','Interested','Declined','Gift made','Follow-up needed'],'Key Indicator':['Individual','Organization','Household'],Type:['Individual','Household','Organization'],
+  'Receipt Status':['Receipted','Not receipted','Re-issue requested'],
+  Religion:['Catholic','Christian (other)','Jewish','None','Other'],
   'Gift Type':['Cash','Check','Credit Card','Pledge','Stock','In-kind','Recurring','Matching'],'Pledge Status':['Active','Paid in full','Overdue','Written off','Cancelled'],
   Status:['Active','Inactive','Lapsed','Deceased'],Frequency:['One-time','Weekly','Monthly','Quarterly','Annually'],'Event Status':['Registered','Attended','No-show','Cancelled','Waitlist'],
-  'Card Type':['Visa','Mastercard','American Express','Discover'],'Payment Method':['Cash','Check','Credit Card','ACH / Bank','Stock','PayPal','Apple Pay'],'Gift Type':['Cash','Check','Credit Card','Pledge','Stock','In-kind','Recurring','Matching'],
+  'Card Type':['Visa','Mastercard','American Express','Discover'],'Payment Method':['Cash','Check','Credit Card','ACH / Bank','Stock','PayPal','Apple Pay'],
   Channel:['Email','Direct mail','Phone','Text / SMS','Event','Online form','Social'],'Note Type':['General','Call','Meeting','Research','Stewardship','Alert'],'Action Type':['Call','Email','Meeting','Mailing','Task','Visit'],
   Category:['Cultivation','Solicitation','Stewardship','Admin','Research'],Priority:['Low','Medium','High','Urgent'],'Address Type':['Home','Business','Seasonal','Mailing'],'Phone Type':['Home','Mobile','Business','Fax'],
-  'Email Type':['Personal','Work','Other'],Constituency:['Parishioner','Alumni','Board','Volunteer','Staff','Foundation','Business'],Rating:['A — Principal','B — Major','C — Mid-level','D — Annual','Unrated'],
+  'Email Type':['Personal','Work','Other'],Rating:['A — Principal','B — Major','C — Mid-level','D — Annual','Unrated'],
   'Relationship Type':['Spouse','Child','Parent','Sibling','Employer','Employee','Friend','Advisor'],Ethnicity:['Prefer not to say','Asian','Black','Hispanic/Latino','White','Other'],'Solicit Code':['Do not mail','Do not call','Do not email','No mass appeals'],
   'Fund Type':['Unrestricted','Restricted','Endowment','Capital','Designated'],'Tribute Type':['In honor of','In memory of'],'Media Type':['Photo','Document','PDF','Spreadsheet','Other'],'Consent Status':['Opted in','Opted out','No response']
 };
@@ -742,14 +802,14 @@ var CATALOG={
     L('Spouse',[G('Spouse Information',constituentCore()),L('Aliases',[F('Alias','text'),F('Alias Type','enum')]),L('Addresses',addressFields())]),
     L('Aliases',[F('Alias','text'),F('Alias Type','enum'),F('Date Added','date')]),
     L('Credit Cards',[F('Card Type','enum','x'),F('Last 4','text','x'),F('Expires','date','x'),F('On File?','bool','x')]),
-    L('Constituency',[F('Constituency','enum'),F('Primary?','bool'),F('Date From','date'),F('Date To','date')]),
+    L('Constituency',[F('Constituency','enum'),F('Parish','enum'),F('Primary?','bool'),F('Date From','date'),F('Date To','date')]),
     L('Constituent Contact Consents',[F('Channel','enum'),F('Consent Status','enum'),F('Consent Date','date'),F('Source','text')]),
     L('Solicit Codes',[F('Solicit Code','enum'),F('Date Added','date')]),
     L('Primary Business Information',[F('Business Name','text','x'),F('Job Title','text','x'),F('Industry','text','x'),F('Business Phone','text','x')]),
     L('Primary Constituency Information',[F('Constituency','enum'),F('Member Since','date')]),
     L('Addresses',addressFields()),L('Phones',phoneFields()),
     L('Email Addresses',[F('Email','text'),F('Email Type','enum'),F('Primary?','bool'),F('Do Not Email?','bool'),F('Bounced?','bool','x')]),
-    L('Addressees And Salutations',[F('Addressee','text'),F('Salutation','text'),F('Type','enum')]),
+    L('Addressees And Salutations',[F('Addressee','text'),F('Salutation','text'),F('Addressee Type','enum')]),
     L('Relationships',relFields()),
     L('Assigned Appeals',[F('Appeal','text'),F('Date Assigned','date'),F('Response','enum'),F('Ask Amount','cur')]),
     L('Notes',[F('Note Type','enum'),F('Title','text'),F('Note Text','text'),F('Date','date'),F('Author','text')]),
@@ -758,7 +818,7 @@ var CATALOG={
     G('Last Gift',[F('Last Gift Amount','cur','a'),F('Last Gift Date','date','a'),F('Last Gift Fund','text','a')]),
     G('Largest Gift',[F('Largest Gift Amount','cur','a'),F('Largest Gift Date','date','a'),F('Largest Gift Fund','text','a')]),
     L('Pledges',pledgeFields()),
-    L('Actions',[F('Action Type','enum'),F('Category','enum'),F('Status','enum'),F('Date','date'),F('Assigned To','text'),F('Outcome','text')]),
+    L('Actions',[F('Action Type','enum'),F('Category','enum'),F('Action Status','enum'),F('Date','date'),F('Assigned To','text'),F('Outcome','text')]),
     G('First Action',[F('First Action Date','date','a'),F('First Action Type','enum','a')]),
     G('Last Action',[F('Last Action Date','date','a'),F('Last Action Type','enum','a')]),
     L('Media',[F('File Name','text'),F('Media Type','enum'),F('Date Added','date')]),
@@ -806,7 +866,7 @@ var CATALOG={
     G('Relationship Information',relFields()),L('Constituent',[G('Constituent Information',constituentCore())]),L('Related Constituent',[G('Constituent Information',constituentCore())])
   ]}
 };
-function countFields(nodes,depth){depth=depth||0;var n=0;(nodes||[]).forEach(function(nd){if(nd.node==='field')n++;else if(nd.children&&depth<4)n+=countFields(nd.children,depth+1);});return n;}
+function countFields(nodes,depth){depth=depth||0;var n=0;(nodes||[]).forEach(function(nd){if(nd.node==='field'){if(typeof HIDDEN_FIELDS==='undefined'||!HIDDEN_FIELDS[nd.l])n++;}else if(nd.children&&depth<4)n+=countFields(nd.children,depth+1);});return n;}
 
 /* per-entity icon, soft colour, group and live record count (for the New Query picker) */
 var ENTITY_META={
@@ -945,9 +1005,9 @@ var COLS=[
 ];
 var COLVIS={}; COLS.forEach(function(c){COLVIS[c.k]=c.def;});
 var COLNUM={records:1,systemId:1};
-var LIBFILT={mine:false,fav:false,recent:false,merged:false};
+var LIBFILT={mine:false,fav:false,recent:false,merged:false,arch:false};
 var SCOPE={inactive:true,deceased:true,novalid:true};
-function toggleFilt(k){LIBFILT[k]=!LIBFILT[k];renderLibrary();}
+function toggleFilt(k){LIBFILT[k]=!LIBFILT[k];renderLibrary();updBulk();}
 function toggleScope(k){SCOPE[k]=!SCOPE[k];var e=el('sc-'+k);if(e)e.classList.toggle('on',SCOPE[k]);updEstimate();}
 
 function el(id){return document.getElementById(id);}
@@ -963,13 +1023,15 @@ function sortLib(k){if(libSort.key===k)libSort.dir*=-1;else{libSort.key=k;libSor
 function renderLibrary(){
   var q=(el('libFind').value||'').toLowerCase();
   var cat=el('fCat').value,ty=el('fType').value,lay=el('fLayout').value,fmt=el('fFormat').value,by=el('fBy').value;
-  var mine=LIBFILT.mine,fav=LIBFILT.fav,rec=LIBFILT.recent,mer=LIBFILT.merged;
+  var mine=LIBFILT.mine,fav=LIBFILT.fav,rec=LIBFILT.recent,mer=LIBFILT.merged,arch=LIBFILT.arch;
   // reflect active state + counts on the pills
-  [['mine',function(r){return r.by==='Sarah Reynolds';}],['fav',function(r){return r.fav;}],['recent',function(r){return r.recent;}],['merged',function(r){return r.merged;}]].forEach(function(p){
+  [['mine',function(r){return r.by==='Sarah Reynolds'&&!r.archived;}],['fav',function(r){return r.fav&&!r.archived;}],['recent',function(r){return r.recent&&!r.archived;}],['merged',function(r){return r.merged&&!r.archived;}],['arch',function(r){return r.archived;}]].forEach(function(p){
     var pill=el('fp-'+p[0]); if(pill) pill.classList.toggle('on',LIBFILT[p[0]]);
     var c=el('fc-'+p[0]); if(c) c.textContent=SAVED.filter(p[1]).length;
   });
   var rows=SAVED.filter(function(r){
+    // archived queries are hidden unless the Archived filter is on (which then shows only archived)
+    if(arch){ if(!r.archived)return false; } else { if(r.archived)return false; }
     if(q&&r.name.toLowerCase().indexOf(q)<0&&(r.desc||'').toLowerCase().indexOf(q)<0)return false;
     if(cat!=='All categories'&&r.cat!==cat)return false;
     if(ty!=='All types'&&r.type!==ty)return false;
@@ -1004,7 +1066,8 @@ function renderLibrary(){
       +'<td><span class="rowmenu" onclick="rowMenu('+i+',event)">···</span></td>'
       +'</tr>';
   }).join('');
-  el('libCount').textContent='Showing '+rows.length+' of '+SAVED.length+' queries';
+  var uni=SAVED.filter(function(r){return LIBFILT.arch?r.archived:!r.archived;}).length;
+  el('libCount').textContent='Showing '+rows.length+' of '+uni+(LIBFILT.arch?' archived':'')+' queries';
   renderActiveBar(rows.length);
 }
 /* ---- active-filter chips + result count ---- */
@@ -1014,7 +1077,7 @@ function renderActiveBar(shown){
   var chips=[]; var mk=function(k,label,clearFn){ return '<span class="achip">'+(k?'<span class="ac-k">'+esc(k)+'</span> ':'')+esc(label)+'<button title="Remove" onclick="'+clearFn+'">\u2715</button></span>'; };
   if(q) chips.push(mk('Search','\u201c'+q+'\u201d','clearSearch()'));
   [['fCat','All categories','Category'],['fType','All types','Type'],['fLayout','All layouts','Layout'],['fFormat','All formats','Format'],['fBy','All users','Owner']].forEach(function(s){ var v=el(s[0]).value; if(v!==s[1]) chips.push(mk(s[2],v,"clearFilterSel('"+s[0]+"','"+s[1]+"')")); });
-  [['mine','Mine'],['fav','Favourites'],['recent','Recent'],['merged','Merged']].forEach(function(p){ if(LIBFILT[p[0]]) chips.push(mk('',p[1],"toggleFilt('"+p[0]+"')")); });
+  [['mine','Mine'],['fav','Favourites'],['recent','Recent'],['merged','Merged'],['arch','Archived']].forEach(function(p){ if(LIBFILT[p[0]]) chips.push(mk('',p[1],"toggleFilt('"+p[0]+"')")); });
   var bar=el('activeBar'); if(!bar) return;
   var countHTML = chips.length ? '<span class="ab-count"><b>'+shown+'</b> of '+SAVED.length+' queries</span><span class="ab-sep"></span>'
                                 : '<span class="ab-count"><b>'+SAVED.length+'</b> saved queries</span>';
@@ -1085,7 +1148,7 @@ function saveCategories(){
 }
 function tplCardHTML(t,i){return '<div class="tpl-card" onclick="useTemplate('+i+')"><div class="ti">'+t.icon+'</div><div class="tn">'+esc(t.name)+'</div><div class="td">'+esc(t.desc)+'</div></div>';}
 /* ---- row context menu (Open/Run/Export/Duplicate/Favourite/Rename/Delete) ---- */
-var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>'};
+var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>',arch:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3h10.4v2.4H1.8zM2.9 5.4h8.2V12H2.9zM5.5 7.6h3"/></svg>'};
 function rowMenu(i,e){
   e.stopPropagation(); closeRowMenu();
   var r=SAVED[i];
@@ -1099,7 +1162,7 @@ function rowMenu(i,e){
     +'<button class="rm-item" onclick="rowMenuAct('+i+',\'fav\')">'+RMI.fav+(r.fav?'Remove from favourites':'Add to favourites')+'</button>'
     +'<button class="rm-item" onclick="rowMenuAct('+i+',\'rename\')">'+RMI.ren+'Rename</button>'
     +'<div class="rm-sep"></div>'
-    +'<button class="rm-item danger" onclick="rowMenuAct('+i+',\'del\')">'+RMI.del+'Delete</button>';
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'archive\')">'+RMI.arch+(r.archived?'Unarchive':'Archive')+'</button>';
   document.body.appendChild(m);
   var rect=e.currentTarget.getBoundingClientRect();
   var top=rect.bottom+6+window.scrollY;
@@ -1119,10 +1182,10 @@ function rowMenuAct(i,act){
   else if(act==='dup'){ var c=Object.assign({},r); c.name=r.name+' (copy)'; c.created='22/12/2026'; c.lastRun='—'; c.fav=false; c.recent=true; SAVED.splice(i+1,0,c); renderLibrary(); toast('✓ Duplicated “'+r.name+'”'); }
   else if(act==='fav'){ toggleFav(i); toast(SAVED[i].fav?'✓ Added to favourites':'Removed from favourites'); }
   else if(act==='rename'){ var nn=window.prompt('Rename query', r.name); if(nn&&nn.trim()){ r.name=nn.trim(); renderLibrary(); toast('✓ Renamed'); } }
-  else if(act==='del'){ if(window.confirm('Delete “'+r.name+'”? This can’t be undone.')){ SAVED.splice(i,1); delete SEL[i]; renderLibrary(); toast('Query deleted'); } }
+  else if(act==='archive'){ r.archived=!r.archived; delete SEL[i]; renderLibrary(); toast(r.archived?'Archived “'+r.name+'”':'Restored “'+r.name+'”'); }
 }
 /* ---- row context menu (Open/Run/Export/Duplicate/Favourite/Rename/Delete) ---- */
-var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>'};
+var RMI={edit:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l2 2L5 11l-2.5.5.5-2.5z"/></svg>',run:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5l8 4.5-8 4.5z"/></svg>',exp:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.5v8M4 6.5l3 3 3-3M2.5 12h9"/></svg>',dup:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2.5h6.5"/></svg>',fav:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.7 3.6 12.5l.7-3.8L1.5 6l3.8-.5z"/></svg>',ren:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3.5A1.5 1.5 0 002 4.5v6A1.5 1.5 0 003.5 12h6A1.5 1.5 0 0011 10.5V7M9 2l3 3-5.5 5.5H4V8z"/></svg>',del:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h8l-.6 8H3.6zM5.5 2h3M2.5 4h9"/></svg>',arch:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3h10.4v2.4H1.8zM2.9 5.4h8.2V12H2.9zM5.5 7.6h3"/></svg>'};
 function rowMenu(i,e){
   e.stopPropagation(); closeRowMenu();
   var r=SAVED[i];
@@ -1136,7 +1199,7 @@ function rowMenu(i,e){
     +'<button class="rm-item" onclick="rowMenuAct('+i+',\'fav\')">'+RMI.fav+(r.fav?'Remove from favourites':'Add to favourites')+'</button>'
     +'<button class="rm-item" onclick="rowMenuAct('+i+',\'rename\')">'+RMI.ren+'Rename</button>'
     +'<div class="rm-sep"></div>'
-    +'<button class="rm-item danger" onclick="rowMenuAct('+i+',\'del\')">'+RMI.del+'Delete</button>';
+    +'<button class="rm-item" onclick="rowMenuAct('+i+',\'archive\')">'+RMI.arch+(r.archived?'Unarchive':'Archive')+'</button>';
   document.body.appendChild(m);
   var rect=e.currentTarget.getBoundingClientRect();
   var top=rect.bottom+6+window.scrollY;
@@ -1156,12 +1219,19 @@ function rowMenuAct(i,act){
   else if(act==='dup'){ var c=Object.assign({},r); c.name=r.name+' (copy)'; c.created='22/12/2026'; c.lastRun='—'; c.fav=false; c.recent=true; SAVED.splice(i+1,0,c); renderLibrary(); toast('✓ Duplicated “'+r.name+'”'); }
   else if(act==='fav'){ toggleFav(i); toast(SAVED[i].fav?'✓ Added to favourites':'Removed from favourites'); }
   else if(act==='rename'){ var nn=window.prompt('Rename query', r.name); if(nn&&nn.trim()){ r.name=nn.trim(); renderLibrary(); toast('✓ Renamed'); } }
-  else if(act==='del'){ if(window.confirm('Delete “'+r.name+'”? This can’t be undone.')){ SAVED.splice(i,1); delete SEL[i]; renderLibrary(); toast('Query deleted'); } }
+  else if(act==='archive'){ r.archived=!r.archived; delete SEL[i]; renderLibrary(); toast(r.archived?'Archived “'+r.name+'”':'Restored “'+r.name+'”'); }
 }
 function toggleFav(i){SAVED[i].fav=!SAVED[i].fav;renderLibrary();}
 function toggleSel(i,on){if(on)SEL[i]=true;else delete SEL[i];updBulk();renderLibrary();}
 function clearSel(){SEL={};updBulk();renderLibrary();}
-function updBulk(){var n=Object.keys(SEL).length;var bb=el('bulkbar');bb.classList.toggle('show',n>0);el('bulkCount').textContent=n+' selected';var mb=el('mergeBtn');mb.disabled=(n!==2);mb.style.opacity=(n===2?'1':'.5');mb.title=(n===2?'Merge these two queries':'Select exactly two queries to merge');}
+function updBulk(){var n=Object.keys(SEL).length;var bb=el('bulkbar');bb.classList.toggle('show',n>0);el('bulkCount').textContent=n+' selected';var mb=el('mergeBtn');mb.disabled=(n!==2);mb.style.opacity=(n===2?'1':'.5');mb.title=(n===2?'Merge these two queries':'Select exactly two queries to merge');var al=el('archBtnLbl');if(al)al.textContent=LIBFILT.arch?'Unarchive':'Archive';}
+function archiveSelected(){
+  var ids=Object.keys(SEL); if(!ids.length)return;
+  var toArch=!LIBFILT.arch; // viewing active → archive; viewing archived → restore
+  ids.forEach(function(i){ if(SAVED[i]) SAVED[i].archived=toArch; });
+  var m=ids.length; clearSel();
+  toast((toArch?'Archived ':'Restored ')+m+' quer'+(m===1?'y':'ies'));
+}
 function mergeSelected(){var ids=Object.keys(SEL);if(ids.length!==2){toast('Select exactly two queries to merge.');return;}var a=SAVED[ids[0]].name,b=SAVED[ids[1]].name;clearSel();openMerge(a,b);}
 
 /* split menu */
@@ -1309,11 +1379,16 @@ function updFormatDesc(){var v=el('optFormat').value;el('optFmtDesc').textConten
 
 /* ---------- tree + pins/recents ---------- */
 var PINS={}; var RECENTS=[];
+/* internal Blackbaud/RE plumbing fields hidden from the query builder */
+var HIDDEN_FIELDS={'Academy ID':1,'Target':1,'Specific Record':1,'Key Indicator':1,'Sort Name With Import ID':1,'Import ID':1,'Integration ID':1,'Integration Last Changed By':1,'Org ID':1,'System Record ID':1,'Spouse System Record ID':1,'Address':1,'SSN':1};
+/* sensitive fields that get a "Restricted" marker */
+var RESTRICTED_FIELDS={'Ethnicity':1,'Income':1,'Capacity':1};
 function buildTree(nodes,path,depth,sv,onPick){
   depth=depth||0;var html='';
   (nodes||[]).forEach(function(nd){
     var np=path+' › '+nd.l;
     if(nd.node==='field'){
+      if(HIDDEN_FIELDS[nd.l])return;
       if(sv&&nd.l.toLowerCase().indexOf(sv)<0)return;
       html+=fieldHTML(nd,path,onPick);
     }else{
@@ -1327,7 +1402,8 @@ function buildTree(nodes,path,depth,sv,onPick){
 }
 function fieldHTML(nd,path,onPick){
   var sym=nd.k==='a'?'Σ':(nd.k==='x'?'☁':'T');var key=path+'|'+nd.l;
-  return '<div class="tfield" onclick="'+onPick+'(this)" data-field="'+esc(nd.l)+'" data-type="'+nd.t+'" data-path="'+esc(path)+'"><i class="kind '+nd.k+'">'+sym+'</i>'+esc(nd.l)+'<span class="fpin '+(PINS[key]?'on':'')+'" onclick="event.stopPropagation();togglePin(\''+esc(key).replace(/'/g,"\\'")+'\')" title="Pin field">★</span></div>';
+  var rchip=RESTRICTED_FIELDS[nd.l]?'<span class="frestrict" title="Visible only to roles with permission">Restricted</span>':'';
+  return '<div class="tfield" onclick="'+onPick+'(this)" data-field="'+esc(nd.l)+'" data-type="'+nd.t+'" data-path="'+esc(path)+'"><i class="kind '+nd.k+'">'+sym+'</i>'+esc(nd.l)+rchip+'<span class="fpin '+(PINS[key]?'on':'')+'" onclick="event.stopPropagation();togglePin(\''+esc(key).replace(/'/g,"\\'")+'\')" title="Pin field">★</span></div>';
 }
 function togglePin(key){if(PINS[key])delete PINS[key];else PINS[key]=true;renderTree();renderTree2();}
 function quickSection(onPick){
@@ -1350,47 +1426,89 @@ function toggleGroup(elm,key){var open=!elm.classList.contains('open');elm.class
 function findGroup(node,id){if(node.id===id)return node;for(var i=0;i<node.items.length;i++){var it=node.items[i];if(it.kind==='group'){var r=findGroup(it,id);if(r)return r;}}return null;}
 function pickCriteriaField(elm){ if(Q.merge){ toast('This is a merge query — adjust its two source queries or the Output / Sort instead.'); return; } openCriteriaModal(elm.dataset.field,elm.dataset.type,elm.dataset.path,null); }
 function openCriteriaModal(field,type,path,editRef){
+  // If a field has a configured value list, present it as a picker — even if the
+  // catalog typed it as text/currency (e.g. Added By, Prospect Manager, Industry, Income).
+  if(!editRef && ENUMS[field] && type!=='date' && type!=='bool') type='enum';
+  if(editRef && editRef.type) type=editRef.type;
   var ops=OPS[type]||OPS.text;var opOptions=ops.map(function(o){return '<option>'+o+'</option>';}).join('');
-  var valHTML;
-  if(type==='bool'){valHTML='<div class="help">This condition needs no value.</div>';}
-  else if(type==='enum'){var opts=enumValues(field);valHTML='<div class="enum-box">'+opts.map(function(o){return '<label><input type="checkbox" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';}).join('')+'</div><div class="enum-hint">Select one or more values to match.</div>';}
-  else if(type==='date'){valHTML='<input id="cmVal" placeholder="e.g. 14/12/2026, or «12 months» for ‘in the last’">';}
-  else if(type==='num'||type==='cur'){valHTML='<input id="cmVal" placeholder="Enter a '+(type==='cur'?'dollar amount':'number')+'…">';}
-  else{valHTML='<input id="cmVal" placeholder="Enter a value…">';}
-  window.__critCtx={field:field,type:type,path:path,editRef:editRef};
+  window.__critCtx={field:field,type:type,path:path,editRef:editRef,
+    _pending: editRef?{val:editRef.val||'',enumVals:(editRef.enumVals||[]).slice()}:{val:'',enumVals:[]}, _lastOp:null, _rendered:false};
   modalShell('Edit field criteria — '+esc(field),
     '<div class="mf"><label>Field</label><input value="'+esc(field)+'" readonly style="background:#F8FAFC"></div>'
     +'<div class="mf"><label>Operator <span class="req">*</span></label><select id="cmOp" onchange="critOpChange()">'+opOptions+'</select></div>'
-    +'<div class="mf" id="cmValWrap"><label>Value <span class="req">*</span></label>'+valHTML+'</div>',
+    +'<div class="mf" id="cmValWrap"><label id="cmValLabel">Value <span class="req">*</span></label><div id="cmValBody"></div></div>',
     '<button class="btn btn-primary" onclick="commitCriteria()">OK</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>');
-  if(editRef){ var ex=editRef; el('cmOp').value=ex.op; if(ex.type==='enum'){(ex.enumVals||[]).forEach(function(v){var cb=document.querySelector('.enum-box input[value="'+cssEsc(v)+'"]');if(cb)cb.checked=true;});} else if(el('cmVal')) el('cmVal').value=ex.val||''; }
+  if(editRef) el('cmOp').value=editRef.op;
   critOpChange();
 }
 function cssEsc(v){ try{return (window.CSS&&CSS.escape)?CSS.escape(v):String(v).replace(/"/g,'\\"');}catch(e){return String(v);} }
 function noValueOp(op,type){ return type==='bool' || /is blank|is not blank/.test(op); }
+/* normalise any stored date to yyyy-mm-dd for a native date input */
+function cmISO(v){ if(!v)return ''; var s=(typeof aqParseDate==='function'&&aqParseDate(v))||String(v).slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''; }
+/* the value control adapts to the chosen operator */
+function cmValueControl(field,type,op,ex){
+  if(noValueOp(op,type)) return '<div class="help">This operator needs no value.</div>';
+  if(type==='enum'){
+    var opts=enumValues(field), big=opts.length>8, sel=(ex&&ex.enumVals)||[];
+    var tools=big?'<div class="enum-tools"><input id="cmEnumSearch" class="enum-search" placeholder="Filter values…" oninput="cmEnumFilter()"><span class="enum-actions"><a onclick="cmEnumAll(1)">Select all</a><a onclick="cmEnumAll(0)">Clear</a></span></div>':'';
+    var box='<div class="enum-box" id="cmEnum">'+opts.map(function(o){return '<label><input type="checkbox" value="'+esc(o)+'"'+(sel.indexOf(o)>=0?' checked':'')+'><span>'+esc(o)+'</span></label>';}).join('')+'</div>';
+    return tools+box+'<div class="enum-hint">Select one or more values to match.</div>';
+  }
+  if(type==='date'){
+    if(/in the last/.test(op)){ var n='',u='months'; if(ex&&ex.val){var m=String(ex.val).match(/(\d+)\s*(day|week|month|year)/i); if(m){n=m[1];u=m[2].toLowerCase()+'s';}}
+      return '<div class="cm-inline"><input id="cmNum" type="number" min="1" class="cm-num" placeholder="e.g. 12" value="'+esc(n)+'"><select id="cmUnit" class="cm-unit">'+['days','weeks','months','years'].map(function(x){return '<option'+(u===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></div><div class="enum-hint">Records dated within the last N days/weeks/months/years.</div>'; }
+    if(/between/.test(op)){ var fr='',to=''; if(ex&&ex.val){var p=String(ex.val).split(' to ');fr=p[0]||'';to=p[1]||'';}
+      return '<div class="cm-inline"><input id="cmFrom" type="date" class="cm-date" value="'+esc(cmISO(fr))+'"><span class="cm-sep">to</span><input id="cmTo" type="date" class="cm-date" value="'+esc(cmISO(to))+'"></div>'; }
+    return '<input id="cmVal" type="date" class="cm-date" value="'+esc(cmISO(ex&&ex.val))+'">';
+  }
+  if(type==='num'||type==='cur'){
+    var pre=type==='cur'?'<span class="cm-pre">$</span>':'';
+    if(/between/.test(op)){ var a='',b=''; if(ex&&ex.val){var pp=String(ex.val).split(' to ');a=(pp[0]||'').replace(/[$,\s]/g,'');b=(pp[1]||'').replace(/[$,\s]/g,'');}
+      return '<div class="cm-inline">'+pre+'<input id="cmFrom" type="number" min="0" class="cm-num" placeholder="Min" value="'+esc(a)+'"><span class="cm-sep">to</span>'+pre+'<input id="cmTo" type="number" min="0" class="cm-num" placeholder="Max" value="'+esc(b)+'"></div>'; }
+    var cv=ex&&ex.val?String(ex.val).replace(/[$,\s]/g,''):'';
+    return '<div class="cm-field">'+pre+'<input id="cmVal" type="number" min="0" class="cm-num" placeholder="Enter a '+(type==='cur'?'dollar amount':'number')+'…" value="'+esc(cv)+'"></div>';
+  }
+  if(/one of/.test(op)) return '<textarea id="cmVal" class="cm-area" rows="3" placeholder="One value per line (or comma-separated)">'+esc(ex&&ex.val||'')+'</textarea><div class="enum-hint">Matches any record whose value equals one of these.</div>';
+  return '<input id="cmVal" placeholder="Enter a value…" value="'+esc(ex&&ex.val||'')+'">';
+}
+function cmReadValue(type,op){
+  if(noValueOp(op,type)) return {val:'',ev:[]};
+  if(type==='enum'){ var ev=[]; document.querySelectorAll('#cmEnum input:checked').forEach(function(x){ev.push(x.value);}); return {val:ev.join(', '),ev:ev}; }
+  var g=function(id){var e=el(id);return e?e.value:'';};
+  if(type==='date'){
+    if(/in the last/.test(op)){ var n=g('cmNum'); if(!String(n).trim())return{val:'',ev:[],err:'Enter a number.'}; return {val:n+' '+(g('cmUnit')||'months'),ev:[]}; }
+    if(/between/.test(op)){ var f=g('cmFrom'),t=g('cmTo'); if(!f||!t)return{val:'',ev:[],err:'Pick both the start and end date.'}; return {val:f+' to '+t,ev:[]}; }
+    return {val:g('cmVal'),ev:[]};
+  }
+  if(type==='num'||type==='cur'){
+    if(/between/.test(op)){ var a=g('cmFrom'),b=g('cmTo'); if(a===''||b==='')return{val:'',ev:[],err:'Enter both a minimum and maximum.'}; return {val:a+' to '+b,ev:[]}; }
+    return {val:g('cmVal'),ev:[]};
+  }
+  return {val:g('cmVal'),ev:[]};
+}
+function cmEnumFilter(){ var q=(el('cmEnumSearch').value||'').toLowerCase(); document.querySelectorAll('#cmEnum label').forEach(function(l){ l.style.display=l.textContent.toLowerCase().indexOf(q)>=0?'':'none'; }); }
+function cmEnumAll(on){ document.querySelectorAll('#cmEnum label').forEach(function(l){ if(l.style.display!=='none') l.querySelector('input').checked=!!on; }); }
 function critOpChange(){
-  var ctx=window.__critCtx; var op=el('cmOp').value; var wrap=el('cmValWrap');
-  if(wrap) wrap.style.display = noValueOp(op,ctx.type) ? 'none' : '';
+  var ctx=window.__critCtx; var op=el('cmOp').value;
+  if(ctx._rendered){ var cur=cmReadValue(ctx.type,ctx._lastOp); if((cur.val&&String(cur.val).trim())||cur.ev.length) ctx._pending={val:cur.val,enumVals:cur.ev}; }
+  ctx._lastOp=op; ctx._rendered=true;
+  var noVal=noValueOp(op,ctx.type);
+  el('cmValLabel').style.display=noVal?'none':'';
+  el('cmValBody').innerHTML=cmValueControl(ctx.field,ctx.type,op,ctx._pending);
 }
 function commitCriteria(){
-  var c=window.__critCtx;var op=el('cmOp').value;var val='',ev=[];
-  if(c.type==='enum'){document.querySelectorAll('.enum-box input:checked').forEach(function(x){ev.push(x.value);});val=ev.join(', ');}
-  else if(c.type!=='bool'){var inp=el('cmVal');val=inp?inp.value:'';}
-  // required validation
+  var c=window.__critCtx;var op=el('cmOp').value;
+  var r=cmReadValue(c.type,op);
   if(!noValueOp(op,c.type)){
-    if(c.type==='enum'){ if(!ev.length){ modalError('Select at least one value to match.'); return; } }
-    else if(!val.trim()){ modalError('Enter a value for this condition.'); markInvalid('cmVal'); return; }
+    if(c.type==='enum'){ if(!r.ev.length){ modalError('Select at least one value to match.'); return; } }
+    else if(r.err){ modalError(r.err); return; }
+    else if(!String(r.val).trim()){ modalError('Enter a value for this condition.'); return; }
   }
-  // required validation
-  if(!noValueOp(op,c.type)){
-    if(c.type==='enum'){ if(!ev.length){ modalError('Select at least one value to match.'); return; } }
-    else if(!val.trim()){ modalError('Enter a value for this condition.'); markInvalid('cmVal'); return; }
-  }
-  if(c.editRef){ c.editRef.op=op;c.editRef.val=val;c.editRef.enumVals=ev; }
+  if(c.editRef){ c.editRef.op=op;c.editRef.val=r.val;c.editRef.enumVals=r.ev; }
   else{
     var g=findGroup(Q.criteria,Q.activeGroup)||Q.criteria;
-    var row=cond(c.field,c.type,c.path,op,val);row.enumVals=ev;g.items.push(row);
-    RECENTS=RECENTS.filter(function(r){return !(r.field===c.field&&r.path===c.path);});RECENTS.unshift({field:c.field,path:c.path});
+    var row=cond(c.field,c.type,c.path,op,r.val);row.enumVals=r.ev;g.items.push(row);
+    RECENTS=RECENTS.filter(function(rr){return !(rr.field===c.field&&rr.path===c.path);});RECENTS.unshift({field:c.field,path:c.path});
   }
   closeModal();renderCriteria();updEstimate();renderTree();toast('✓ Condition added');
 }
@@ -1498,7 +1616,7 @@ var FIELDMAP={
   'Gender':function(c){return c.gender;},'Marital Status':function(c){return c.marital;},'Age':function(c){return c.age;},
   'Deceased':function(c){return c.dead;},'Inactive?':function(c){return c.inactive;},'City':function(c){return c.city;},'State':function(c){return c.state;},
   'ZIP / Postal Code':function(c){return c.zip;},'Email':function(c){return c.email;},'Number':function(c){return c.phone;},'Industry':function(c){return c.industry;},'Income':function(c){return c.income;},'Organization Matches Gifts?':function(c){return c.match;},
-  'Constituency':function(c){return c.parish;},
+  'Parish':function(c){return c.parish;},
   'Total Giving':function(c){return c.ltg;},'Total Giving This Year':function(c){return c.fyAmt;},'Lifetime Soft Credits':function(c){return Math.round(c.ltg*0.1);},
   'Gift Count':function(c){return c.n;},'Years Giving':function(c){return c.run;},'Consecutive Years':function(c){return c.run;},'Average Gift':function(c){return c.avg;},'Largest Year Total':function(c){return c.big;},
   'LYBUNT?':function(c){return c.lybunt;},'SYBUNT?':function(c){return c.sybunt;},
@@ -1517,8 +1635,8 @@ function aqMatchCond(c,d){
   if(/is blank/.test(op))return blank; if(/is not blank/.test(op))return !blank;
   if(type==='bool'){return (String(v)==='Yes')===(/is yes/.test(op));}
   if(type==='enum'){var arr=(c.enumVals&&c.enumVals.length)?c.enumVals:(c.val?String(c.val).split(/,\s*/):[]);var has=Array.isArray(v)?v.some(function(x){return arr.indexOf(x)>=0;}):arr.indexOf(v)>=0;return /not one of/.test(op)?!has:has;}
-  if(type==='num'||type==='cur'){if(blank)return false;var a=aqNum(v),b=aqNum(c.val);if(isNaN(b))return true;if(/greater than or equal/.test(op))return a>=b;if(/greater than/.test(op))return a>b;if(/less than or equal/.test(op))return a<=b;if(/less than/.test(op))return a<b;if(/between/.test(op))return true;if(/does not equal/.test(op))return a!==b;return a===b;}
-  if(type==='date'){if(blank)return false;var dv=String(v).slice(0,10);if(/in the last/.test(op)){var cut=aqRel(c.val);return cut?dv>=cut:true;}var dd=aqParseDate(c.val);if(!dd)return true;if(/on or after/.test(op))return dv>=dd;if(/after/.test(op))return dv>dd;if(/on or before/.test(op))return dv<=dd;if(/before/.test(op))return dv<dd;if(/does not equal/.test(op))return dv!==dd;if(/between/.test(op))return true;return dv===dd;}
+  if(type==='num'||type==='cur'){if(blank)return false;var a=aqNum(v);if(/between/.test(op)){var pb=String(c.val).split(' to ');var lo=aqNum(pb[0]),hi=aqNum(pb[1]);if(isNaN(lo)||isNaN(hi))return true;return a>=Math.min(lo,hi)&&a<=Math.max(lo,hi);}var b=aqNum(c.val);if(isNaN(b))return true;if(/greater than or equal/.test(op))return a>=b;if(/greater than/.test(op))return a>b;if(/less than or equal/.test(op))return a<=b;if(/less than/.test(op))return a<b;if(/does not equal/.test(op))return a!==b;return a===b;}
+  if(type==='date'){if(blank)return false;var dv=String(v).slice(0,10);if(/in the last/.test(op)){var cut=aqRel(c.val);return cut?dv>=cut:true;}if(/between/.test(op)){var pd=String(c.val).split(' to ');var f=aqParseDate(pd[0]),t=aqParseDate(pd[1]);if(!f||!t)return true;return dv>=(f<t?f:t)&&dv<=(f<t?t:f);}var dd=aqParseDate(c.val);if(!dd)return true;if(/on or after/.test(op))return dv>=dd;if(/after/.test(op))return dv>dd;if(/on or before/.test(op))return dv<=dd;if(/before/.test(op))return dv<dd;if(/does not equal/.test(op))return dv!==dd;return dv===dd;}
   var sv=String(v).toLowerCase(),q=String(c.val||'').trim().toLowerCase();
   if(/does not contain/.test(op))return sv.indexOf(q)<0; if(/contains/.test(op))return sv.indexOf(q)>=0;
   if(/begins with/.test(op))return sv.indexOf(q)===0; if(/ends with/.test(op))return q===''?true:sv.slice(-q.length)===q;
@@ -1746,8 +1864,46 @@ function doSave(mode){
   if(Q.savedIndex>=0){var s=SAVED[Q.savedIndex];s.name=Q.name;s.format=Q.format;s.cat=cat;s.records=rec;s.lastRun='Just now';s.desc=descTxt;s.cols=Q.columns.slice();if(Q.merge){s.merge=Q.merge;s.merged=true;s.crit=null;}else{s.crit=Q.criteria;s.merge=null;s.merged=false;}}
   else{var ns={qid:newQid(),name:Q.name,type:CATALOG[Q.entity].label,layout:Q.layout,desc:descTxt,format:Q.format,created:'22/12/2026',lastRun:'Just now',by:'Sarah Reynolds',records:rec,cat:cat,fav:false,recent:true,merged:!!Q.merge,cols:Q.columns.slice()};if(Q.merge){ns.merge=Q.merge;}else{ns.crit=Q.criteria;}SAVED.unshift(ns);Q.savedIndex=0;Q.isNew=false;}
   closeModal();
-  var msg={library:'✓ Saved to the library',report:'✓ Saved — opening as a report…',export:'✓ Saved — exporting '+(Q.columns.length||2)+' columns to Excel…',schedule:'✓ Saved — set up a schedule in Queue & schedule…'}[mode];
-  toast(msg); backToLibrary();
+  if(mode==='export'){ exportQueryCSV(); backToLibrary(); return; }
+  if(mode==='report'){ openAsReport(); return; }
+  if(mode==='schedule'){ toast('✓ Saved — opening Queue & schedule…'); setTimeout(function(){ location.href='atlas-report-queue-scheduler.html'; },350); return; }
+  toast('✓ Saved to the library'); backToLibrary();
+}
+/* --- Save & use: export the real matching records to a CSV --- */
+function csvCell(v){ v=(v==null?'':String(v)); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function exportQueryCSV(){
+  var cols=(Q.columns&&Q.columns.length)?Q.columns:defaultColumns();
+  var rows=aqDonors();
+  var head=cols.map(function(c){return csvCell(c.field);}).join(',');
+  var body=rows.map(function(d){ return cols.map(function(c){ return csvCell(aqFmt(aqVal(c.field,d),c.type)); }).join(','); }).join('\n');
+  var csv=head+'\n'+body;
+  try{
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download=(Q.name||'query').replace(/[^\w.-]+/g,'_')+'.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1500);
+    toast('✓ Exported '+rows.length.toLocaleString()+' rows · '+cols.length+' columns to CSV');
+  }catch(e){ toast('Could not export in this preview — try in a browser.'); }
+}
+/* --- Save & use: build a saved-view config and open the report viewer --- */
+function reportGroups(){
+  var prefer=['Parish','State','Stage','Gender','Marital Status','Industry','Prospect Manager'];
+  var dim='Parish';
+  for(var i=0;i<prefer.length;i++){ if(FIELDMAP[prefer[i]]){ dim=prefer[i]; break; } }
+  var ds=aqDonors(), map={};
+  ds.forEach(function(d){ var v=aqVal(dim,d); v=(v==null||v==='')?'(none)':String(v); map[v]=(map[v]||0)+1; });
+  var rows=Object.keys(map).map(function(k){return {label:k,val:map[k]};}).sort(function(a,b){return b.val-a.val;}).slice(0,10);
+  return {rows:rows, gb:dim};
+}
+function openAsReport(){
+  var cols=((Q.columns&&Q.columns.length)?Q.columns:defaultColumns()).map(function(c){return c.field;});
+  var g=reportGroups();
+  var cfg={name:Q.name,dsName:CATALOG[Q.entity].label+' query',ds:'advanced',dateR:'This fiscal year',
+    cols:cols,estRows:String(realCount()),fc:(Q.merge?2:countConds(Q.criteria)),viz:'Bar',
+    d:{rows:g.rows,gb:g.gb,meas:'Records',isCount:true}};
+  var id='aq-'+Date.now();
+  try{ var k='atlas-saved-views'; var arr=JSON.parse(localStorage.getItem(k)||'[]'); arr.unshift({id:id,name:Q.name,source:'Advanced query',updated:'Just now',cfg:cfg}); localStorage.setItem(k,JSON.stringify(arr)); }catch(e){}
+  toast('✓ Saved — opening as a report…');
+  setTimeout(function(){ location.href='atlas-report-custom.html?id='+encodeURIComponent(id); },350);
 }
 
 /* ---------- toast ---------- */
